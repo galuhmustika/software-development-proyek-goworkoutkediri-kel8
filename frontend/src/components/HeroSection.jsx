@@ -2,32 +2,29 @@ function HeroSection() {
   return (
     <section
       id="beranda"
-      className="relative flex min-h-[700px] items-center overflow-hidden bg-transparent"
+      className="relative isolate overflow-hidden bg-[#0D0D0D]"
     >
-      {/* FOTO TRAINER SEBAGAI BACKGROUND */}
       <img
         src="/images/fotoutama.jpeg"
         alt="Personal trainer sedang mendampingi klien workout"
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className="block h-auto w-full"
       />
 
       {/* OVERLAY */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
-
-      {/* BACKGROUND MERAH */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fit-red/40 via-black/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-[#0D0D0D]/30 to-transparent" />
 
       {/* KONTEN */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-24">
-
-        {/* TEKS */}
+      <div className="absolute inset-0 z-10 mx-auto flex w-full max-w-7xl items-center px-4 sm:px-6">
         <div className="max-w-3xl">
 
-          <p className="mb-5 text-sm font-bold uppercase tracking-[0.3em] text-fit-red">
+          {/* LABEL */}
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-fit-red sm:mb-5 sm:text-sm sm:tracking-[0.3em]">
             GO WORKOUT KEDIRI
           </p>
 
-          <h1 className="text-5xl font-extrabold leading-tight text-white md:text-6xl xl:text-7xl">
+          {/* JUDUL */}
+          <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-5xl md:text-6xl xl:text-7xl">
             WORKOUT
             <span className="block">ANYWHERE,</span>
             <span className="block text-fit-red">
@@ -35,25 +32,26 @@ function HeroSection() {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-gray-300 md:text-lg">
+          {/* DESKRIPSI */}
+          <p className="mt-3 max-w-lg text-[11px] leading-relaxed text-gray-300 sm:mt-6 sm:text-base md:text-lg">
             Nikmati pengalaman workout lebih mudah bersama
             personal trainer profesional langsung dari rumahmu.
             Mulai perjalanan hidup sehatmu bersama kami.
           </p>
 
           {/* BUTTON */}
-          <div className="mt-9 flex flex-wrap gap-4">
+          <div className="mt-4 flex flex-wrap gap-2 sm:mt-9 sm:gap-4">
 
             <a
               href="/booking"
-              className="rounded-full bg-fit-red px-8 py-4 text-sm font-bold text-white transition-all hover:scale-105 hover:bg-red-700"
+              className="rounded-full bg-fit-red px-4 py-2.5 text-[10px] font-bold text-white transition-all hover:scale-105 hover:bg-red-700 sm:px-8 sm:py-4 sm:text-sm"
             >
               BOOK YOUR SESSION
             </a>
 
             <a
               href="#program"
-              className="rounded-full border border-white/40 px-8 py-4 text-sm font-semibold text-white transition-colors hover:border-fit-red hover:text-fit-red"
+              className="rounded-full border border-white/40 px-4 py-2.5 text-[10px] font-semibold text-white transition-colors hover:border-fit-red hover:text-fit-red sm:px-8 sm:py-4 sm:text-sm"
             >
               EXPLORE PROGRAM
             </a>

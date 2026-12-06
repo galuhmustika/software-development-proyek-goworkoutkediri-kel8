@@ -1,3 +1,4 @@
+
 import NavigasiBar from '../components/NavigasiBar'
 import HeroSection from '../components/HeroSection'
 import KeunggulanLayanan from '../components/KeunggulanLayanan'
@@ -11,9 +12,7 @@ function BerandaPelanggan() {
     <>
       <NavigasiBar />
 
-      {/* BACKGROUND GRADIENT UTAMA */}
       <div className="bg-gradient-to-b from-fit-red via-black-88 to-black">
-
         <main>
           <HeroSection />
           <KeunggulanLayanan />
@@ -23,7 +22,6 @@ function BerandaPelanggan() {
         </main>
 
         <Footer />
-
       </div>
     </>
   )

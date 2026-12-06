@@ -38,23 +38,33 @@ const daftarProgram = [
 const daftarPelatih = [
   {
     id: 1,
-    nama: "Pelatih 1",
-    deskripsi: "Personal Trainer",
+    nama: "Coach Elle",
+    deskripsi: "Founder & Personal Trainer",
+    image: "/images/owner.jpeg",
   },
   {
     id: 2,
-    nama: "Pelatih 2",
+    nama: "Coach Ardian",
     deskripsi: "Personal Trainer",
+    image: "/images/ardian.jpeg",
   },
   {
     id: 3,
-    nama: "Pelatih 3",
+    nama: "Coach Erika",
     deskripsi: "Personal Trainer",
+    image: "/images/erika.jpeg",
   },
   {
     id: 4,
-    nama: "Pelatih 4",
+    nama: "Coach Galuh",
     deskripsi: "Personal Trainer",
+    image: "/images/galuh.jpeg",
+  },
+  {
+    id: 5,
+    nama: "Coach Vena",
+    deskripsi: "Personal Trainer",
+    image: "/images/vena.jpeg",
   },
 ];
 
@@ -214,7 +224,7 @@ function PilihProgram({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {daftarPelatih.map((pelatih) => {
             const terpilih =
               Number(dataBooking.pelatih) === pelatih.id;
@@ -232,20 +242,22 @@ function PilihProgram({
                     : "border-white/10 bg-black hover:border-fit-red/50"
                 }`}
               >
-                {/* FOTO PELATIH SEMENTARA */}
-                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-white/5">
-                  <FiUser
-                    size={55}
-                    className="text-gray-soft/50"
+                {/* FOTO PELATIH */}
+                <div className="relative aspect-[4/5] overflow-hidden bg-white/5">
+                  <img
+                    src={pelatih.image}
+                    alt={`Foto ${pelatih.nama}`}
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
 
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+                  {/* TANDA PILIHAN */}
                   {terpilih && (
                     <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-fit-red text-white">
                       <FiCheck size={17} />
                     </div>
                   )}
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 </div>
 
                 {/* INFORMASI PELATIH */}
@@ -254,7 +266,7 @@ function PilihProgram({
                     {pelatih.nama}
                   </h3>
 
-                  <p className="mt-1 text-[10px] text-gray-soft">
+                  <p className="mt-1 text-[10px] leading-relaxed text-gray-soft">
                     {pelatih.deskripsi}
                   </p>
 

@@ -1,4 +1,3 @@
-
 import {
   FiUser,
   FiUsers,
@@ -47,24 +46,20 @@ function DetailProgram() {
   ]
 
   return (
-    <section id="detail-program" className="bg-transparent px-6 py-14 md:py-20">
+    <section
+      id="detail-program"
+      className="bg-[#0D0D0D] px-6 pb-12 pt-2 text-white md:pb-14 md:pt-3 lg:pb-16"
+    >
       <div className="mx-auto max-w-7xl">
 
-        <div className="mb-12 text-center">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-fit-red">
-            OUR WORKOUT PROGRAMS
-          </p>
-
-          <h2 className="text-3xl font-extrabold md:text-5xl">
-            FIND YOUR <span className="text-fit-red">PROGRAM.</span>
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-gray-soft">
-            Pilih program latihan yang sesuai dengan kebutuhanmu
-            dan nikmati pengalaman workout langsung dari rumah.
+        {/* LABEL */}
+        <div className="mb-8 text-center md:mb-10">
+          <p className="text-sm font-extrabold uppercase tracking-[0.3em] text-fit-red">
+            OUR PROGRAMS
           </p>
         </div>
 
+        {/* KARTU */}
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2">
           {programs.map((program) => {
             const Icon = program.icon
@@ -72,13 +67,19 @@ function DetailProgram() {
             return (
               <div
                 key={program.id}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-black-88 transition-all duration-300 hover:-translate-y-2 hover:border-fit-red"
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
               >
-                <div className="relative flex h-44 items-center justify-center bg-gradient-to-br from-[#A51520] via-black-88 to-black">
+                {/* BAGIAN ATAS KARTU */}
+                <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-fit-red via-[#A51520] to-black">
                   <div className="absolute h-36 w-36 rounded-full border border-white/20" />
-                  <Icon size={70} className="relative z-10 text-white" />
+
+                  <Icon
+                    size={70}
+                    className="relative z-10 text-white transition-transform duration-300 group-hover:scale-110"
+                  />
                 </div>
 
+                {/* INFORMASI PROGRAM */}
                 <div className="p-7 md:p-8">
                   <p className="mb-2 text-xs font-bold tracking-widest text-fit-red">
                     {program.subtitle}
@@ -88,19 +89,23 @@ function DetailProgram() {
                     {program.title}
                   </h3>
 
+                  {/* HARGA */}
                   <div className="my-5 flex items-end gap-2">
                     <span className="text-3xl font-extrabold text-fit-red">
                       {program.price}
                     </span>
+
                     <span className="mb-1 text-sm text-gray-soft">
                       {program.unit}
                     </span>
                   </div>
 
+                  {/* DESKRIPSI */}
                   <p className="mb-6 text-sm leading-relaxed text-gray-soft">
                     {program.description}
                   </p>
 
+                  {/* PROGRAM BENEFITS */}
                   <div className="border-t border-white/10 pt-6">
                     <h4 className="mb-4 text-sm font-bold uppercase">
                       Program Benefits
@@ -108,24 +113,33 @@ function DetailProgram() {
 
                     <div className="space-y-3">
                       {program.features.map((feature, index) => (
-                        <div key={index} className="flex items-start gap-3">
+                        <div
+                          key={index}
+                          className="flex items-start gap-3"
+                        >
                           <FiCheckCircle className="mt-0.5 shrink-0 text-fit-red" />
-                          <p className="text-sm text-gray-soft">{feature}</p>
+
+                          <p className="text-sm text-gray-soft">
+                            {feature}
+                          </p>
                         </div>
                       ))}
                     </div>
                   </div>
 
+                  {/* INFORMASI TRANSPORTASI */}
                   <div className="mt-6 flex items-start gap-3 rounded-xl bg-black p-4">
                     <FiMapPin className="mt-0.5 shrink-0 text-fit-red" />
+
                     <p className="text-xs leading-relaxed text-gray-soft">
                       {program.transport}
                     </p>
                   </div>
 
+                  {/* TOMBOL BOOKING */}
                   <a
                     href={`/booking?program=${program.id}`}
-                    className="mt-7 flex items-center justify-center rounded-full bg-fit-red px-6 py-4 text-sm font-bold transition hover:bg-red-700"
+                    className="mt-7 flex items-center justify-center rounded-full bg-fit-red px-6 py-4 text-sm font-bold text-white transition hover:bg-red-700"
                   >
                     BOOK THIS PROGRAM
                   </a>
@@ -134,6 +148,7 @@ function DetailProgram() {
             )
           })}
         </div>
+
       </div>
     </section>
   )

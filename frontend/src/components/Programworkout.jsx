@@ -1,4 +1,3 @@
-
 import {
   FiUser,
   FiUsers,
@@ -32,14 +31,14 @@ function ProgramWorkout() {
   return (
     <section
       id="program"
-      className="relative overflow-hidden bg-transparent px-6 py-20 md:py-16"
+      className="relative overflow-hidden bg-[#0D0D0D] px-6 py-12 text-white md:py-14 lg:py-16"
     >
       <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full bg-fit-red/20 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* JUDUL SECTION */}
-        <div className="mx-auto mb-14 max-w-2xl text-center">
+        <div className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-fit-red">
             OUR WORKOUT PROGRAMS
           </p>
@@ -68,7 +67,7 @@ function ProgramWorkout() {
                 key={program.id}
                 className="group overflow-hidden rounded-2xl border border-white/10 bg-black-88 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
               >
-                {/* BAGIAN ATAS KARTU */}
+                {/* ATAS KARTU */}
                 <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-fit-red via-[#A51520] to-black">
                   <div className="absolute h-40 w-40 rounded-full border border-white/20" />
                   <div className="absolute h-28 w-28 rounded-full border border-white/20" />
@@ -108,7 +107,7 @@ function ProgramWorkout() {
                     {program.description}
                   </p>
 
-                  {/* TOMBOL MENUJU HALAMAN PROGRAM */}
+                  {/* TOMBOL PROGRAM */}
                   <a
                     href="/program"
                     className="flex w-full items-center justify-center gap-2 rounded-full bg-fit-red px-6 py-4 text-sm font-bold text-white transition-all hover:bg-black-88"

@@ -1,4 +1,3 @@
-
 import {
   FaTiktok,
   FaWhatsapp,
@@ -12,7 +11,7 @@ function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="bg-transparent px-6 pt-16 pb-8 text-white">
+   <footer className="bg-[#0D0D0D] px-6 pt-10 pb-8 text-white md:pt-12">
       <div className="mx-auto max-w-7xl">
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
@@ -47,37 +46,25 @@ function Footer() {
 
             <ul className="space-y-3 text-sm text-gray-soft">
               <li>
-                <a
-                  href="/"
-                  className="transition-colors hover:text-fit-red"
-                >
+                <a href="/" className="transition-colors hover:text-fit-red">
                   Beranda
                 </a>
               </li>
 
               <li>
-                <a
-                  href="/program"
-                  className="transition-colors hover:text-fit-red"
-                >
+                <a href="/program" className="transition-colors hover:text-fit-red">
                   Program
                 </a>
               </li>
 
               <li>
-                <a
-                  href="/galeri"
-                  className="transition-colors hover:text-fit-red"
-                >
+                <a href="/galeri" className="transition-colors hover:text-fit-red">
                   Galeri
                 </a>
               </li>
 
               <li>
-                <a
-                  href="/informasi"
-                  className="transition-colors hover:text-fit-red"
-                >
+                <a href="/informasi" className="transition-colors hover:text-fit-red">
                   Informasi
                 </a>
               </li>
@@ -94,7 +81,7 @@ function Footer() {
 
               {/* WHATSAPP */}
               <a
-                href="https://wa.me/6281234567890"
+                href="https://wa.me/6282338088576?text=Halo%20Go%20Work%20Out%20Kediri,%20saya%20ingin%20bertanya%20tentang%20program%20workout."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 transition-colors hover:text-fit-red"

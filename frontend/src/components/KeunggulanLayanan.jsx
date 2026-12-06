@@ -36,12 +36,12 @@ function KeunggulanLayanan() {
   return (
     <section
       id="keunggulan"
-       className="bg-transparent px-6 py-20 text-white md:py-20"
+      className="bg-[#0D0D0D] px-6 py-12 text-white md:py-14 lg:py-16"
     >
       <div className="mx-auto max-w-7xl">
 
         {/* JUDUL SECTION */}
-        <div className="mx-auto mb-14 max-w-2xl text-center">
+        <div className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-fit-red">
             WHY CHOOSE US
           </p>

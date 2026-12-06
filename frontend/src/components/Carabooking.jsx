@@ -40,12 +40,12 @@ function CaraBooking() {
   return (
     <section
       id="cara-booking"
-      className="bg-transparent px-6 py-20 text-white md:py-20"
+      className="bg-[#0D0D0D] px-6 py-12 text-white md:py-14 lg:py-16"
     >
       <div className="mx-auto max-w-7xl">
 
         {/* JUDUL SECTION */}
-        <div className="mx-auto mb-14 max-w-2xl text-center">
+        <div className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-fit-red">
             EASY BOOKING PROCESS
           </p>
@@ -75,12 +75,12 @@ function CaraBooking() {
                 className="group relative rounded-2xl border border-white/10 bg-black-88 p-7 transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
               >
                 {/* NOMOR LANGKAH */}
-                <span className="absolute right-6 top-5 text-3xl font-extrabold text-white/10 transition-colors duration-300 group-hover:text-fit-red/30">
+                <span className="absolute right-6 top-5 text-3xl font-extrabold text-fit-red">
                   {item.nomor}
                 </span>
 
                 {/* ICON */}
-                <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-xl bg-fit-red/10 text-fit-red transition-all duration-300 group-hover:bg-fit-red group-hover:text-white">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-fit-red/10 text-fit-red transition-all duration-300 group-hover:bg-fit-red group-hover:text-white">
                   <Icon size={28} />
                 </div>
 

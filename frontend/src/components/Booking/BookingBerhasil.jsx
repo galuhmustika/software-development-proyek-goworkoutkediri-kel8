@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
 
@@ -20,7 +19,6 @@ import {
 function BookingBerhasil({ dataBooking }) {
   const canvasRef = useRef(null)
 
-  // NOMOR WHATSAPP ADMIN
   const nomorAdmin = '6281234567890'
 
   // NAMA PROGRAM
@@ -33,14 +31,15 @@ function BookingBerhasil({ dataBooking }) {
   const jumlahPeserta =
     dataBooking.program === 'personal'
       ? 1
-      : Math.max(1, Number(dataBooking.jumlahPeserta) || 1)
+      : Math.max(2, Number(dataBooking.jumlahPeserta) || 2)
 
-  // DATA PELATIH
+  // DAFTAR PELATIH
   const daftarPelatih = {
-    '1': 'Pelatih 1',
-    '2': 'Pelatih 2',
-    '3': 'Pelatih 3',
-    '4': 'Pelatih 4',
+    '1': 'Coach Elle',
+    '2': 'Coach Ardian',
+    '3': 'Coach Erika',
+    '4': 'Coach Galuh',
+    '5': 'Coach Vena',
   }
 
   // METODE PEMBAYARAN
@@ -73,11 +72,14 @@ function BookingBerhasil({ dataBooking }) {
     )
   }
 
-  // PERHITUNGAN BIAYA PROGRAM
-  const biayaProgram =
-    dataBooking.program === 'personal'
-      ? 25000
-      : 25000 * jumlahPeserta
+  // NAMA PELATIH
+  const namaPelatih =
+    daftarPelatih[String(dataBooking.pelatih)] ||
+    dataBooking.pelatih ||
+    '-'
+
+  // BIAYA PROGRAM
+  const biayaProgram = 25000 * jumlahPeserta
 
   // CEK JARAK
   const jarakTersedia =
@@ -96,6 +98,16 @@ function BookingBerhasil({ dataBooking }) {
     ? biayaProgram + biayaTransportasi
     : null
 
+  // LINK GOOGLE MAPS DARI GPS
+  const linkLokasiGPS =
+    dataBooking.latitude != null &&
+    dataBooking.longitude != null
+      ? `https://www.google.com/maps?q=${dataBooking.latitude},${dataBooking.longitude}`
+      : ''
+
+  const linkLokasi =
+    dataBooking.maps || linkLokasiGPS
+
   // PESAN WHATSAPP OTOMATIS
   const pesanWhatsApp = `
 Halo Admin Go Work Out Kediri,
@@ -103,17 +115,18 @@ Halo Admin Go Work Out Kediri,
 Saya ingin mengonfirmasi booking workout saya.
 
 *DATA BOOKING*
-Nama: ${dataBooking.nama}
-WhatsApp: ${dataBooking.whatsapp}
+Nama: ${dataBooking.nama || '-'}
+WhatsApp: ${dataBooking.whatsapp || '-'}
+Jenis Kelamin: ${dataBooking.jenisKelamin || '-'}
 Program: ${namaProgram}
-Pelatih: ${daftarPelatih[dataBooking.pelatih] || '-'}
+Pelatih: ${namaPelatih}
 Jumlah peserta: ${jumlahPeserta} orang
 Tanggal: ${formatTanggal(dataBooking.tanggal)}
-Jam: ${dataBooking.jam}
+Jam: ${dataBooking.jam || '-'}
 
 *LOKASI WORKOUT*
-Alamat: ${dataBooking.alamat}
-Google Maps: ${dataBooking.maps || 'Belum tersedia'}
+Alamat: ${dataBooking.alamat || '-'}
+Google Maps: ${linkLokasi || 'Belum tersedia'}
 
 *INFORMASI LATIHAN*
 Tujuan: ${dataBooking.tujuan || 'Tidak diisi'}
@@ -122,21 +135,33 @@ Kondisi kesehatan: ${dataBooking.kondisi || 'Tidak diisi'}
 *PEMBAYARAN*
 Metode: ${namaPembayaran[dataBooking.metodePembayaran] || '-'}
 
-Estimasi biaya: ${
+Biaya program: ${formatRupiah(biayaProgram)}
+Biaya transportasi: ${
+    biayaTransportasi !== null
+      ? formatRupiah(biayaTransportasi)
+      : 'Menunggu perhitungan jarak'
+  }
+Total estimasi: ${
     totalEstimasi !== null
       ? formatRupiah(totalEstimasi)
       : 'Menunggu perhitungan jarak'
   }
 
-Saya akan mengirimkan bukti pembayaran melalui chat ini.
+${
+    dataBooking.metodePembayaran === 'cash'
+      ? 'Saya akan melakukan pembayaran secara tunai sesuai instruksi admin.'
+      : 'Saya akan melampirkan screenshot bukti pembayaran pada chat WhatsApp ini.'
+  }
+
+Mohon konfirmasi booking dan jadwal saya.
 
 Terima kasih.
   `.trim()
 
   const linkWhatsApp =
-    `https://wa.me/${nomorAdmin}?text=${encodeURIComponent(pesanWhatsApp)}`
+    `https://wa.me/${6282338088576}?text=${encodeURIComponent(pesanWhatsApp)}`
 
-  // ANIMASI CONFETTI BACKGROUND
+  // ANIMASI CONFETTI
   useEffect(() => {
     const canvas = canvasRef.current
 
@@ -173,7 +198,6 @@ Terima kasih.
       })
     }
 
-    // Confetti muncul secara berulang
     const interval = setInterval(animasi, 180)
 
     return () => {
@@ -185,7 +209,7 @@ Terima kasih.
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-black px-4 py-10 text-white sm:px-6 lg:px-8">
 
-      {/* CANVAS CONFETTI BACKGROUND */}
+      {/* CANVAS CONFETTI */}
       <canvas
         ref={canvasRef}
         className="pointer-events-none fixed inset-0 z-0 h-full w-full"
@@ -196,7 +220,6 @@ Terima kasih.
 
         {/* HEADER SUCCESS */}
         <div className="pt-6 text-center">
-
           <div className="mx-auto flex h-24 w-24 animate-bounce items-center justify-center rounded-full border border-fit-red/30 bg-fit-red/10 shadow-lg shadow-fit-red/10">
             <FiCheckCircle
               size={55}
@@ -222,7 +245,6 @@ Terima kasih.
         {/* STATUS BOOKING */}
         <div className="rounded-2xl border border-yellow-500/20 bg-[#1F1F1F]/95 p-5 shadow-xl backdrop-blur-md">
           <div className="flex items-center gap-4">
-
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-yellow-500/10">
               <FiClock
                 size={23}
@@ -240,7 +262,6 @@ Terima kasih.
                 dan ketersediaan jadwal kamu.
               </p>
             </div>
-
           </div>
         </div>
 
@@ -335,7 +356,7 @@ Terima kasih.
                       Pelatih
                     </p>
                     <p className="mt-1 text-sm font-semibold">
-                      {daftarPelatih[dataBooking.pelatih] || '-'}
+                      {namaPelatih}
                     </p>
                   </div>
                 </div>
@@ -407,13 +428,14 @@ Terima kasih.
                   <p className="text-xs text-gray-soft">
                     Alamat Lengkap
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed font-semibold">
+
+                  <p className="mt-1 text-sm font-semibold leading-relaxed">
                     {dataBooking.alamat || '-'}
                   </p>
 
-                  {dataBooking.maps && (
+                  {linkLokasi && (
                     <a
-                      href={dataBooking.maps}
+                      href={linkLokasi}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-fit-red transition hover:text-white"
@@ -422,15 +444,6 @@ Terima kasih.
                       <FiExternalLink size={13} />
                     </a>
                   )}
-
-                  {dataBooking.latitude != null &&
-                    dataBooking.longitude != null && (
-                      <p className="mt-2 text-xs text-gray-soft">
-                        Koordinat: {Number(dataBooking.latitude).toFixed(6)},
-                        {' '}
-                        {Number(dataBooking.longitude).toFixed(6)}
-                      </p>
-                    )}
                 </div>
               </div>
             </section>
@@ -564,9 +577,7 @@ Terima kasih.
                 satu kali untuk seluruh kelompok. Biaya akhir
                 menunggu verifikasi admin.
               </p>
-
             </section>
-
           </div>
         </div>
 
@@ -578,8 +589,9 @@ Terima kasih.
           </h2>
 
           <p className="mt-2 text-xs leading-relaxed text-gray-soft">
-            Silakan hubungi admin untuk melanjutkan proses
-            konfirmasi booking dan mengirimkan bukti pembayaran.
+            Cukup hubungi admin satu kali melalui WhatsApp
+            untuk mengirimkan detail booking dan menyelesaikan
+            konfirmasi pesanan.
           </p>
 
           <div className="mt-6 space-y-5">
@@ -594,29 +606,34 @@ Terima kasih.
                   Hubungi Admin
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-soft">
-                  Kirim informasi booking melalui WhatsApp admin.
+                  Tekan tombol WhatsApp untuk mengirimkan
+                  ringkasan booking secara otomatis.
                 </p>
               </div>
             </div>
 
-            <div className="flex gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fit-red text-sm font-bold text-white">
-                2
-              </span>
+            {dataBooking.metodePembayaran !== 'cash' && (
+              <div className="flex gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fit-red text-sm font-bold text-white">
+                  2
+                </span>
 
-              <div>
-                <p className="text-sm font-semibold">
-                  Kirim Bukti Pembayaran
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-gray-soft">
-                  Lampirkan bukti pembayaran melalui percakapan WhatsApp.
-                </p>
+                <div>
+                  <p className="text-sm font-semibold">
+                    Lampirkan Bukti Pembayaran
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-gray-soft">
+                    Setelah WhatsApp terbuka, lampirkan screenshot
+                    bukti pembayaran QRIS atau Transfer BRI
+                    pada percakapan yang sama.
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="flex gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fit-red text-sm font-bold text-white">
-                3
+                {dataBooking.metodePembayaran === 'cash' ? '2' : '3'}
               </span>
 
               <div>
@@ -624,14 +641,15 @@ Terima kasih.
                   Tunggu Konfirmasi Admin
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-soft">
-                  Admin akan memeriksa pembayaran dan jadwal workout.
+                  Admin akan memeriksa detail booking, pembayaran,
+                  dan ketersediaan jadwal workout.
                 </p>
               </div>
             </div>
 
           </div>
 
-          {/* BUTTON WHATSAPP */}
+          {/* SATU-SATUNYA TOMBOL WHATSAPP */}
           <a
             href={linkWhatsApp}
             target="_blank"
@@ -643,9 +661,10 @@ Terima kasih.
             <FiArrowRight size={17} />
           </a>
 
-          <p className="mt-4 text-center text-xs text-gray-soft">
-            Setelah WhatsApp terbuka, kamu bisa melampirkan
-            bukti pembayaran secara langsung.
+          <p className="mt-4 text-center text-xs leading-relaxed text-gray-soft">
+            {dataBooking.metodePembayaran === 'cash'
+              ? 'Setelah WhatsApp terbuka, periksa kembali detail booking yang telah disiapkan.'
+              : 'Jangan lupa lampirkan screenshot bukti pembayaran pada chat WhatsApp yang sama.'}
           </p>
 
         </div>
