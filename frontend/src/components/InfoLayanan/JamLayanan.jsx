@@ -1,0 +1,84 @@
+import { FiClock, FiInfo } from 'react-icons/fi'
+
+function JamLayanan() {
+  const jamLayanan = [
+    '07.00',
+    '08.00',
+    '09.00',
+    '10.00',
+    '11.00',
+    '19.30',
+  ]
+
+  return (
+    <section className="bg-[#0D0D0D] px-6 py-8 md:py-10">
+      <div className="mx-auto max-w-7xl">
+
+        <div className="mb-7 text-center">
+          <p className="mb-2 text-xs font-semibold tracking-[0.25em] text-fit-red">
+            SERVICE HOURS
+          </p>
+
+          <h2 className="text-2xl font-bold md:text-3xl">
+            Jam Layanan
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#B8B8B8]">
+            Jadwal sesi latihan tersedia pada pilihan waktu
+            berikut. Pelanggan dapat memilih jadwal sesuai
+            ketersediaan slot booking.
+          </p>
+        </div>
+
+        <div className="gwo-card mx-auto max-w-3xl rounded-2xl border border-[#333333] bg-[#1F1F1F] p-6 md:p-8">
+
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-fit-red/10 text-fit-red">
+              <FiClock size={24} />
+            </div>
+
+            <div>
+              <h3 className="font-bold">
+                Jadwal Sesi Latihan
+              </h3>
+
+              <p className="text-xs text-[#B8B8B8]">
+                Waktu latihan yang tersedia
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {jamLayanan.map((jam) => (
+              <div
+                key={jam}
+                className="gwo-card flex items-center justify-center gap-2 rounded-xl border border-[#383838] bg-[#151515] px-4 py-4 hover:border-fit-red"
+              >
+                <FiClock size={16} className="text-fit-red" />
+
+                <span className="text-sm font-semibold">
+                  {jam} WIB
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex items-start gap-3 rounded-xl bg-[#292929] p-4">
+            <FiInfo
+              className="mt-0.5 shrink-0 text-fit-red"
+              size={18}
+            />
+
+            <p className="text-xs leading-relaxed text-[#B8B8B8] md:text-sm">
+              Ketersediaan jadwal dapat berubah. Pemesanan sesi
+              latihan akan dikonfirmasi terlebih dahulu oleh admin.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default JamLayanan

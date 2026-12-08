@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /*bagian warna dasar*/
+  /* WARNA DASAR */
   --color-white: #F5F5F5;
   --color-fit-red: #F01E2C;
   --color-black-88: #1F1F1F;
   --color-black: #000000;
   --color-gray-soft: #B8B8B8;
 
-  /*style font*/
+  /* FONT */
   --font-poppins: 'Poppins', sans-serif;
 }
+
+/* DASAR WEBSITE */
 :root {
   font-family: var(--font-poppins);
   color: var(--color-white);
@@ -20,4 +22,149 @@
 body {
   margin: 0;
   min-width: 320px;
+}
+
+.gwo-button {
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 350ms ease,
+    color 350ms ease,
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* HOVER LAPTOP */
+@media (hover: hover) and (pointer: fine) {
+  .gwo-button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* SENTUHAN HP */
+.gwo-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* FOKUS KEYBOARD */
+.gwo-button:focus-visible {
+  outline: 2px solid #F01E2C;
+  outline-offset: 3px;
+}
+
+.gwo-card {
+  transition:
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 350ms ease,
+    box-shadow 350ms ease,
+    background-color 350ms ease;
+
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* HOVER LAPTOP */
+@media (hover: hover) and (pointer: fine) {
+  .gwo-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* SENTUHAN HP */
+@media (hover: none) and (pointer: coarse) {
+  .gwo-card:active {
+    transform: scale(0.98);
+    border-color: #F01E2C;
+    transition-duration: 120ms;
+  }
+}
+
+.gwo-link {
+  display: inline-block;
+  position: relative;
+
+  transition:
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms ease,
+    opacity 300ms ease,
+    border-color 300ms ease,
+    background-color 300ms ease;
+
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* HOVER LAPTOP */
+@media (hover: hover) and (pointer: fine) {
+  .gwo-link:hover {
+    opacity: 0.8;
+  }
+}
+
+/* SENTUHAN HP */
+.gwo-link:active {
+  transform: scale(0.93);
+  opacity: 0.65;
+}
+
+.gwo-link.gwo-contact-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D0D;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #292929;
+  border-radius: 20px;
+  border: 2px solid #0D0D0D;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #444444;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #292929 #0D0D0D;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gwo-button,
+  .gwo-card,
+  .gwo-link {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .gwo-button:active,
+  .gwo-card:active,
+  .gwo-link:active {
+    transform: none;
+  }
 }

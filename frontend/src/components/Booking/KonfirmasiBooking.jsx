@@ -10,13 +10,30 @@ import {
   FiCreditCard,
   FiExternalLink,
   FiInfo,
-  FiNavigation,
 } from 'react-icons/fi'
 
-const HARGA_PROGRAM = 25000
+const HARGA_PROGRAM = {
+  personal: 30000,
+  group: 25000,
+}
+
 const HARGA_TRANSPORTASI_PER_KM = 5000
 
-function KonfirmasiBooking({ dataBooking }) {
+const daftarPelatih = {
+  '1': 'Coach Elle',
+  '2': 'Coach Ardian',
+  '3': 'Coach Erika',
+  '4': 'Coach Galuh',
+  '5': 'Coach Vena',
+}
+
+const daftarPembayaran = {
+  cash: 'Cash',
+  qris: 'QRIS',
+  transfer_bri: 'Transfer BRI',
+}
+
+function KonfirmasiBooking({ dataBooking = {} }) {
   const {
     program,
     pelatih,
@@ -35,31 +52,43 @@ function KonfirmasiBooking({ dataBooking }) {
   } = dataBooking
 
   // JUMLAH PESERTA
-  const jumlah = program === 'personal'
-    ? 1
-    : Math.max(1, Number(jumlahPeserta) || 1)
+  const jumlah =
+    program === 'personal'
+      ? 1
+      : Math.max(1, Number(jumlahPeserta) || 1)
+
+  // NAMA PROGRAM
+  const namaProgram =
+    program === 'personal'
+      ? 'Personal Home'
+      : program === 'group'
+        ? 'Group Home'
+        : '-'
 
   // BIAYA PROGRAM
-  const biayaProgram = program === 'personal'
-    ? HARGA_PROGRAM
-    : HARGA_PROGRAM * jumlah
+ const biayaProgram =
+  program === 'personal'
+    ? HARGA_PROGRAM.personal
+    : HARGA_PROGRAM.group * jumlah
 
-  // CEK APAKAH JARAK SUDAH TERSEDIA
+  // VALIDASI JARAK
   const jarakTersedia =
     jarakKm !== null &&
     jarakKm !== undefined &&
     jarakKm !== '' &&
-    Number.isFinite(Number(jarakKm))
+    Number.isFinite(Number(jarakKm)) &&
+    Number(jarakKm) >= 0
 
-  // BIAYA TRANSPORTASI
+  // BIAYA TRANSPORTASI (SATU KALI UNTUK KELOMPOK)
   const biayaTransportasi = jarakTersedia
     ? HARGA_TRANSPORTASI_PER_KM * Number(jarakKm)
     : null
 
   // TOTAL ESTIMASI
-  const totalEstimasi = jarakTersedia
-    ? biayaProgram + biayaTransportasi
-    : null
+  const totalEstimasi =
+    biayaTransportasi !== null
+      ? biayaProgram + biayaTransportasi
+      : null
 
   // FORMAT RUPIAH
   const formatRupiah = (angka) =>
@@ -75,6 +104,8 @@ function KonfirmasiBooking({ dataBooking }) {
 
     const date = new Date(`${value}T00:00:00`)
 
+    if (Number.isNaN(date.getTime())) return value
+
     return date.toLocaleDateString('id-ID', {
       weekday: 'long',
       day: 'numeric',
@@ -83,32 +114,19 @@ function KonfirmasiBooking({ dataBooking }) {
     })
   }
 
-  // NAMA PROGRAM
-  const namaProgram = program === 'personal'
-    ? 'Personal Home'
-    : 'Group Home'
-
-  // NAMA PELATIH SEMENTARA
-  const daftarPelatih = {
-    '1': 'Pelatih 1',
-    '2': 'Pelatih 2',
-    '3': 'Pelatih 3',
-    '4': 'Pelatih 4',
-  }
-
-  // METODE PEMBAYARAN
-  const namaPembayaran = {
-    cash: 'Cash',
-    qris: 'QRIS',
-    transfer_bri: 'Transfer BRI',
-  }
-
   // KOMPONEN BARIS INFORMASI
   const BarisInformasi = ({ icon: Icon, label, value }) => (
     <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 shrink-0 text-fit-red" size={18} />
+      <Icon
+        className="mt-0.5 shrink-0 text-fit-red"
+        size={18}
+      />
+
       <div className="min-w-0">
-        <p className="text-xs text-gray-soft">{label}</p>
+        <p className="text-xs text-gray-soft">
+          {label}
+        </p>
+
         <p className="mt-1 break-words text-sm font-medium text-white">
           {value || '-'}
         </p>
@@ -119,7 +137,10 @@ function KonfirmasiBooking({ dataBooking }) {
   // KOMPONEN KARTU BAGIAN
   const BagianKonfirmasi = ({ judul, children }) => (
     <section className="rounded-xl border border-white/10 bg-black/20 p-5">
-      <h3 className="mb-5 font-bold text-white">{judul}</h3>
+      <h3 className="mb-5 font-bold text-white">
+        {judul}
+      </h3>
+
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {children}
       </div>
@@ -134,9 +155,10 @@ function KonfirmasiBooking({ dataBooking }) {
         <h2 className="text-xl font-bold text-white sm:text-2xl">
           Konfirmasi Booking
         </h2>
+
         <p className="mt-2 text-sm text-gray-soft">
-          Periksa kembali seluruh informasi booking sebelum dikirim
-          kepada admin Go Work Out Kediri.
+          Periksa kembali seluruh informasi booking sebelum
+          dikirim kepada admin Go WorkOut Kediri.
         </p>
       </div>
 
@@ -151,7 +173,7 @@ function KonfirmasiBooking({ dataBooking }) {
         <BarisInformasi
           icon={FiUser}
           label="Pelatih"
-          value={daftarPelatih[pelatih] || '-'}
+          value={daftarPelatih[String(pelatih)] || '-'}
         />
 
         <BarisInformasi
@@ -166,7 +188,7 @@ function KonfirmasiBooking({ dataBooking }) {
           value={
             program === 'personal'
               ? 'Rp25.000 / sesi'
-              : 'Rp25.000 / orang / sesi'
+              : 'Rp25.000 / orang '
           }
         />
       </BagianKonfirmasi>
@@ -209,7 +231,7 @@ function KonfirmasiBooking({ dataBooking }) {
         <BarisInformasi
           icon={FiCreditCard}
           label="Metode Pembayaran"
-          value={namaPembayaran[metodePembayaran] || '-'}
+          value={daftarPembayaran[metodePembayaran] || '-'}
         />
       </BagianKonfirmasi>
 
@@ -225,7 +247,7 @@ function KonfirmasiBooking({ dataBooking }) {
           value={alamat}
         />
 
-        {maps && (
+        {maps ? (
           <a
             href={maps}
             target="_blank"
@@ -236,9 +258,7 @@ function KonfirmasiBooking({ dataBooking }) {
             Lihat Lokasi di Google Maps
             <FiExternalLink size={14} />
           </a>
-        )}
-
-        {!maps && (
+        ) : (
           <p className="mt-4 text-xs text-gray-soft">
             Tautan Google Maps belum ditambahkan.
           </p>
@@ -272,8 +292,9 @@ function KonfirmasiBooking({ dataBooking }) {
           <h3 className="font-bold text-white">
             Estimasi Biaya Booking
           </h3>
+
           <p className="mt-1 text-xs text-gray-soft">
-            Perkiraan biaya berdasarkan program dan jarak lokasi pelatih.
+            Perkiraan biaya berdasarkan program dan jarak lokasi latihan.
           </p>
         </div>
 
@@ -285,10 +306,17 @@ function KonfirmasiBooking({ dataBooking }) {
               <p className="font-medium text-white">
                 Biaya Program
               </p>
+
               <p className="mt-1 text-xs text-gray-soft">
-                {formatRupiah(HARGA_PROGRAM)} × {jumlah} peserta
+                {formatRupiah(
+                  program === 'personal'
+                    ? HARGA_PROGRAM.personal
+                    : HARGA_PROGRAM.group
+                )}{' '}
+                × {jumlah} peserta
               </p>
             </div>
+
             <p className="font-semibold text-white">
               {formatRupiah(biayaProgram)}
             </p>
@@ -300,6 +328,7 @@ function KonfirmasiBooking({ dataBooking }) {
               <p className="font-medium text-white">
                 Biaya Transportasi
               </p>
+
               <p className="mt-1 text-xs text-gray-soft">
                 {jarakTersedia
                   ? `${Number(jarakKm).toLocaleString('id-ID')} km × Rp5.000`
@@ -316,12 +345,13 @@ function KonfirmasiBooking({ dataBooking }) {
 
           <div className="border-t border-white/10" />
 
-          {/* TOTAL */}
+          {/* TOTAL ESTIMASI */}
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="font-bold text-white">
                 Total Estimasi
               </p>
+
               <p className="mt-1 text-xs text-gray-soft">
                 {jarakTersedia
                   ? 'Biaya program + transportasi'
@@ -339,23 +369,32 @@ function KonfirmasiBooking({ dataBooking }) {
 
         {/* CATATAN BIAYA */}
         <div className="flex items-start gap-3 border-t border-white/10 bg-fit-red/5 p-4">
-          <FiInfo className="mt-0.5 shrink-0 text-fit-red" size={18} />
+          <FiInfo
+            className="mt-0.5 shrink-0 text-fit-red"
+            size={18}
+          />
+
           <p className="text-xs leading-relaxed text-gray-soft">
             Biaya transportasi sebesar Rp5.000 per kilometer.
             Untuk Group Home, biaya transportasi hanya dihitung
-            satu kali untuk seluruh kelompok. Estimasi akhir
-            menunggu verifikasi jarak dan konfirmasi admin.
+            satu kali untuk seluruh kelompok, bukan per orang.
+            Estimasi akhir menunggu verifikasi jarak dan konfirmasi admin.
           </p>
         </div>
       </section>
 
-      {/* STATUS */}
+      {/* STATUS BOOKING */}
       <div className="flex items-start gap-3 rounded-xl border border-yellow-500/20 bg-yellow-500/5 p-4">
-        <FiInfo className="mt-0.5 shrink-0 text-yellow-400" size={18} />
+        <FiInfo
+          className="mt-0.5 shrink-0 text-yellow-400"
+          size={18}
+        />
+
         <div>
           <p className="text-sm font-semibold text-white">
             Menunggu Konfirmasi Admin
           </p>
+
           <p className="mt-1 text-xs leading-relaxed text-gray-soft">
             Jadwal dan biaya akhir akan diperiksa oleh admin
             sebelum booking dinyatakan berhasil.

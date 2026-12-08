@@ -42,7 +42,7 @@ function ProfilOwner() {
           </p>
 
           <h2 className="text-3xl font-extrabold md:text-5xl">
-            MEET THE <span className="text-fit-red">FOUNDER.</span>
+            MEET THE <span className="text-fit-red">FOUNDER</span>
           </h2>
 
           <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-gray-soft sm:text-sm">
@@ -52,7 +52,7 @@ function ProfilOwner() {
         </div>
 
         {/* CARD OWNER */}
-        <div className="group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] transition-all duration-300 hover:border-fit-red">
+        <div className="gwo-card group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] hover:border-fit-red">
 
           {/* FOTO OWNER */}
           <div className="relative w-full overflow-hidden bg-black">

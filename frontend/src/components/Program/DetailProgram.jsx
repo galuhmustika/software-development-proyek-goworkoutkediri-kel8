@@ -12,7 +12,7 @@ function DetailProgram() {
       icon: FiUser,
       title: 'Personal Home',
       subtitle: 'PRIVATE WORKOUT EXPERIENCE',
-      price: 'Rp25.000',
+      price: 'Rp30.000',
       unit: '/ sesi',
       description:
         'Program workout secara personal dengan pendampingan trainer yang datang langsung ke lokasi pilihanmu.',
@@ -31,7 +31,7 @@ function DetailProgram() {
       title: 'Group Home',
       subtitle: 'WORKOUT TOGETHER, STAY HEALTHY',
       price: 'Rp25.000',
-      unit: '/ orang / sesi',
+      unit: '/ orang ',
       description:
         'Program workout bersama teman atau keluarga dalam satu lokasi dengan pendampingan trainer.',
       features: [
@@ -67,7 +67,7 @@ function DetailProgram() {
             return (
               <div
                 key={program.id}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
+                className="gwo-card group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] hover:border-fit-red hover:shadow-xl"
               >
                 {/* BAGIAN ATAS KARTU */}
                 <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-fit-red via-[#A51520] to-black">
@@ -139,7 +139,7 @@ function DetailProgram() {
                   {/* TOMBOL BOOKING */}
                   <a
                     href={`/booking?program=${program.id}`}
-                    className="mt-7 flex items-center justify-center rounded-full bg-fit-red px-6 py-4 text-sm font-bold text-white transition hover:bg-red-700"
+                    className="gwo-button mt-7 flex items-center justify-center rounded-full bg-fit-red px-6 py-4 text-sm font-bold text-white hover:bg-red-700"
                   >
                     BOOK THIS PROGRAM
                   </a>

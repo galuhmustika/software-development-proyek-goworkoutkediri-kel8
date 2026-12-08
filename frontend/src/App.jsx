@@ -1,8 +1,10 @@
-import BerandaPelanggan from './Halaman/BerandaPelanggan'
-import ProgramPelanggan from './Halaman/ProgramPelanggan'
-import BookingPelanggan from './Halaman/BookingPelanggan'
-import GaleriPelanggan from './Halaman/GaleriPelanggan'
-import InformasiLayanan from './Halaman/InformasiLayanan'
+import BerandaPelanggan from './Halaman/User/BerandaPelanggan'
+import ProgramPelanggan from './Halaman/User/ProgramPelanggan'
+import BookingPelanggan from './Halaman/User/BookingPelanggan'
+import GaleriPelanggan from './Halaman/User/GaleriPelanggan'
+import InformasiLayanan from './Halaman/User/InformasiLayanan'
+import LoginAdmin from './Halaman/Admin/LoginAdmin'
+import DashboardAdmin from './Halaman/Admin/DashboardAdmin'
 
 function App() {
   const halaman = window.location.pathname
@@ -19,6 +21,12 @@ function App() {
 
     case '/informasi-layanan':
       return <InformasiLayanan />
+
+    case '/admin/login':
+      return <LoginAdmin />
+
+    case '/dashboard/admin':
+      return <DashboardAdmin />
 
     case '/':
     default:

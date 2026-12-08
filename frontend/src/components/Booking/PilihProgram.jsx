@@ -10,7 +10,7 @@ const daftarProgram = [
     nama: "Personal Home",
     deskripsi:
       "Latihan privat bersama pelatih secara langsung di rumah.",
-    harga: "Rp25.000",
+    harga: "Rp30.000",
     satuan: "/ sesi",
     icon: FiUser,
     fitur: [
@@ -25,7 +25,7 @@ const daftarProgram = [
     deskripsi:
       "Nikmati pengalaman workout bersama teman atau kelompok.",
     harga: "Rp25.000",
-    satuan: "/ orang / sesi",
+    satuan: "/ orang ",
     icon: FiUsers,
     fitur: [
       "Latihan bersama kelompok",

@@ -1,13 +1,11 @@
-
 import { useState } from 'react'
 import { FiArrowLeft, FiArrowRight, FiCheck } from 'react-icons/fi'
 
-// IMPORT KOMPONEN BOOKING
-import ProgressBooking from '../components/Booking/ProgressBooking'
-import PilihProgram from '../components/Booking/PilihProgram'
-import PilihJadwal from '../components/Booking/PilihJadwal'
-import DataPelanggan from '../components/Booking/DataPelanggan'
-import KonfirmasiBooking from '../components/Booking/KonfirmasiBooking'
+import ProgressBooking from '../../components/Booking/ProgressBooking'
+import PilihProgram from '../../components/Booking/PilihProgram'
+import PilihJadwal from '../../components/Booking/PilihJadwal'
+import DataPelanggan from '../../components/Booking/DataPelanggan'
+import KonfirmasiBooking from '../../components/Booking/KonfirmasiBooking'
 
 function BookingPelanggan() {
   const [tahapAktif, setTahapAktif] = useState(0)

@@ -1,10 +1,10 @@
-
 import { useState, useEffect, useRef } from 'react'
 import { FiMenu, FiX } from 'react-icons/fi'
 
 function NavigasiBar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // DAFTAR MENU NAVBAR
   const menuItems = [
     { name: 'Beranda', href: '/' },
     { name: 'Program', href: '/program' },
@@ -12,13 +12,15 @@ function NavigasiBar() {
     { name: 'Informasi Layanan', href: '/informasi-layanan' },
   ]
 
+  // MENENTUKAN MENU AKTIF
   const getActiveMenu = () => {
     const pathname = window.location.pathname
     const hash = window.location.hash
 
     if (pathname === '/program') return '/program'
     if (pathname === '/galeri') return '/galeri'
-    if (hash === '#informasi') return '/#informasi'
+    if (pathname === '/informasi-layanan') return '/informasi-layanan'
+    if (hash === '#informasi') return '/informasi-layanan'
 
     return '/'
   }
@@ -103,25 +105,26 @@ function NavigasiBar() {
   }, [])
 
   // NAVIGASI MENU
-  const handleMenuClick = (href) => {
+  const handleMenuClick = () => {
     sessionStorage.setItem('menuSebelumnya', activeMenu)
     setMenuOpen(false)
   }
 
+  // STYLE MENU DESKTOP
   const getMenuClass = (href) => {
     const isActive = activeMenu === href
 
-    return `relative py-2 text-sm font-medium transition-colors duration-300 ${
+    return `gwo-link relative py-2 text-sm font-medium ${
       isActive
         ? 'text-fit-red'
-        : 'text-white hover:text-fit-red'
+        : 'text-white hover:text-fit-red active:text-fit-red'
     }`
   }
 
   return (
     <nav className="absolute inset-x-0 top-0 z-50 text-white">
 
-      {/* MOBILE & DESKTOP */}
+      {/* MOBILE & DESKTOP NAVBAR */}
       <div
         className={`relative mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-4 md:px-5 lg:px-6 ${
           menuOpen
@@ -133,10 +136,8 @@ function NavigasiBar() {
         {/* LOGO */}
         <a
           href="/"
-          onClick={() => {
-            sessionStorage.setItem('menuSebelumnya', activeMenu)
-          }}
-          className="flex min-w-0 items-center"
+          onClick={handleMenuClick}
+          className="gwo-button flex min-w-0 items-center rounded-lg"
         >
           <img
             src="/logo_goworkout.jpeg"
@@ -157,6 +158,7 @@ function NavigasiBar() {
 
         {/* MENU DESKTOP */}
         <div className="hidden items-center gap-8 lg:flex">
+
           <div
             ref={containerRef}
             className="relative flex items-center gap-8"
@@ -168,7 +170,7 @@ function NavigasiBar() {
                   menuRefs.current[item.href] = el
                 }}
                 href={item.href}
-                onClick={() => handleMenuClick(item.href)}
+                onClick={handleMenuClick}
                 className={getMenuClass(item.href)}
               >
                 {item.name}
@@ -177,7 +179,7 @@ function NavigasiBar() {
 
             {/* ANIMASI UNDERLINE */}
             <span
-              className={`absolute bottom-0 h-[2px] rounded-full bg-fit-red transition-all duration-500 ease-in-out ${
+              className={`pointer-events-none absolute bottom-0 h-[2px] rounded-full bg-fit-red transition-all duration-500 ease-in-out ${
                 indicator.visible ? 'opacity-100' : 'opacity-0'
               }`}
               style={{
@@ -187,29 +189,31 @@ function NavigasiBar() {
             />
           </div>
 
-          {/* LOGIN ADMIN */}
+          {/* LOGIN ADMIN DESKTOP */}
           <a
             href="/admin/login"
-            className="text-sm font-medium text-white transition-colors duration-300 hover:text-fit-red"
+            className="gwo-link text-sm font-medium text-white hover:text-fit-red active:text-fit-red"
           >
             Login Admin
           </a>
 
-          {/* BOOK NOW */}
+          {/* BOOK NOW DESKTOP */}
           <a
             href="/booking"
-            className="rounded-full bg-fit-red px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-red-700"
+            className="gwo-button rounded-full bg-fit-red px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/10 hover:bg-red-700 active:bg-red-800"
           >
             BOOK NOW
           </a>
+
         </div>
 
-        {/* HAMBURGER */}
+        {/* HAMBURGER MOBILE */}
         <button
           type="button"
-          className="text-white transition-colors hover:text-gray-300 lg:hidden"
+          className="gwo-button flex items-center justify-center rounded-lg p-2 text-white hover:text-gray-300 active:bg-white/10 lg:hidden"
           onClick={() => setMenuOpen(true)}
           aria-label="Buka menu"
+          aria-expanded={menuOpen}
         >
           <FiMenu size={20} />
         </button>
@@ -219,52 +223,54 @@ function NavigasiBar() {
       {menuOpen && (
         <div className="fixed inset-0 z-[100] min-h-screen bg-black/60 px-5 pb-6 pt-3 backdrop-blur-md lg:hidden">
 
-          {/* CLOSE */}
+          {/* CLOSE BUTTON */}
           <div className="flex w-full justify-end">
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
-              className="text-white transition-colors hover:text-gray-300"
+              className="gwo-button flex items-center justify-center rounded-lg p-2 text-white hover:text-gray-300 active:bg-white/10"
               aria-label="Tutup menu"
             >
               <FiX size={22} />
             </button>
           </div>
 
-          {/* LIST MENU */}
+          {/* LIST MENU MOBILE */}
           <div className="mt-3 flex flex-col items-start gap-3">
+
             {menuItems.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
-                onClick={() => handleMenuClick(item.href)}
-                className={`relative py-1.5 text-sm font-medium transition-colors duration-300 ${
+                onClick={handleMenuClick}
+                className={`gwo-link relative rounded-md py-2 text-sm font-medium ${
                   activeMenu === item.href
                     ? 'text-fit-red after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-fit-red'
-                    : 'text-white hover:text-fit-red'
+                    : 'text-white hover:text-fit-red active:text-fit-red'
                 }`}
               >
                 {item.name}
               </a>
             ))}
 
-            {/* LOGIN ADMIN */}
+            {/* LOGIN ADMIN MOBILE */}
             <a
               href="/admin/login"
               onClick={() => setMenuOpen(false)}
-              className="py-1.5 text-sm font-medium text-white transition-colors hover:text-fit-red"
+              className="gwo-link rounded-md py-2 text-sm font-medium text-white hover:text-fit-red active:text-fit-red"
             >
               Login Admin
             </a>
 
-            {/* BOOK NOW */}
+            {/* BOOK NOW MOBILE */}
             <a
               href="/booking"
               onClick={() => setMenuOpen(false)}
-              className="mt-2 w-full rounded-full bg-fit-red px-5 py-2.5 text-center text-sm font-bold text-white"
+              className="gwo-button mt-2 w-full rounded-full bg-fit-red px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-red-700 active:bg-red-800"
             >
               BOOK NOW
             </a>
+
           </div>
         </div>
       )}

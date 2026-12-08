@@ -72,7 +72,7 @@ function CaraBooking() {
             return (
               <div
                 key={item.nomor}
-                className="group relative rounded-2xl border border-white/10 bg-black-88 p-7 transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
+                className="gwo-card group relative rounded-2xl border border-white/10 bg-black-88 p-7 hover:border-fit-red hover:shadow-xl"
               >
                 {/* NOMOR LANGKAH */}
                 <span className="absolute right-6 top-5 text-3xl font-extrabold text-fit-red">
@@ -80,7 +80,7 @@ function CaraBooking() {
                 </span>
 
                 {/* ICON */}
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-fit-red/10 text-fit-red transition-all duration-300 group-hover:bg-fit-red group-hover:text-white">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-fit-red/10 text-fit-red transition-colors duration-300 group-hover:bg-fit-red group-hover:text-white">
                   <Icon size={28} />
                 </div>
 

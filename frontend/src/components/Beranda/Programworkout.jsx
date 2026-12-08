@@ -11,7 +11,7 @@ function ProgramWorkout() {
       icon: FiUser,
       title: 'Personal Home',
       subtitle: 'Private Workout Experience',
-      price: 'Rp25.000',
+      price: 'Rp30.000',
       priceInfo: 'Sesi',
       description:
         'Nikmati pengalaman workout secara personal dengan pendampingan trainer yang datang langsung ke lokasi.',
@@ -65,7 +65,7 @@ function ProgramWorkout() {
             return (
               <div
                 key={program.id}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-black-88 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
+                className="gwo-card group overflow-hidden rounded-2xl border border-white/10 bg-black-88 shadow-sm hover:border-fit-red hover:shadow-xl"
               >
                 {/* ATAS KARTU */}
                 <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-fit-red via-[#A51520] to-black">
@@ -75,7 +75,7 @@ function ProgramWorkout() {
                   <Icon
                     size={76}
                     strokeWidth={1.4}
-                    className="relative z-10 text-white transition-transform duration-300 group-hover:scale-110"
+                    className="relative z-10 text-white transition-transform duration-500 ease-out group-hover:scale-110"
                   />
 
                   <span className="absolute bottom-4 left-5 text-xs font-bold uppercase tracking-[0.2em] text-white/70">
@@ -110,7 +110,7 @@ function ProgramWorkout() {
                   {/* TOMBOL PROGRAM */}
                   <a
                     href="/program"
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-fit-red px-6 py-4 text-sm font-bold text-white transition-all hover:bg-black-88"
+                    className="gwo-button flex w-full items-center justify-center gap-2 rounded-full bg-fit-red px-6 py-4 text-sm font-bold text-white hover:bg-black-88"
                   >
                     LIHAT PROGRAM
                     <FiArrowRight size={18} />

@@ -55,7 +55,7 @@ function DaftarTrainer() {
           {trainers.map((trainer) => (
             <div
               key={trainer.id}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] transition-all duration-300 hover:-translate-y-2 hover:border-fit-red"
+              className="gwo-card group overflow-hidden rounded-2xl border border-white/10 bg-[#1F1F1F] hover:border-fit-red"
             >
               {/* FOTO TRAINER */}
               <div className="relative aspect-[4/5] overflow-hidden bg-black">

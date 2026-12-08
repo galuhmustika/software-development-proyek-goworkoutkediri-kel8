@@ -42,20 +42,21 @@ function HeroSection() {
           {/* BUTTON */}
           <div className="mt-4 flex flex-wrap gap-2 sm:mt-9 sm:gap-4">
 
+            {/* BOOKING */}
             <a
               href="/booking"
-              className="rounded-full bg-fit-red px-4 py-2.5 text-[10px] font-bold text-white transition-all hover:scale-105 hover:bg-red-700 sm:px-8 sm:py-4 sm:text-sm"
+              className="gwo-button rounded-full bg-fit-red px-4 py-2.5 text-[10px] font-bold text-white hover:bg-red-700 sm:px-8 sm:py-4 sm:text-sm"
             >
               BOOK YOUR SESSION
             </a>
 
+            {/* EXPLORE PROGRAM */}
             <a
               href="#program"
-              className="rounded-full border border-white/40 px-4 py-2.5 text-[10px] font-semibold text-white transition-colors hover:border-fit-red hover:text-fit-red sm:px-8 sm:py-4 sm:text-sm"
+              className="gwo-link rounded-full border border-white/40 px-4 py-2.5 text-[10px] font-semibold text-white hover:border-fit-red hover:text-fit-red active:scale-[0.93] active:opacity-65 sm:px-8 sm:py-4 sm:text-sm"
             >
               EXPLORE PROGRAM
             </a>
-
           </div>
         </div>
       </div>

@@ -49,7 +49,7 @@ function KeunggulanLayanan() {
           <h2 className="text-3xl font-extrabold leading-tight md:text-5xl">
             WORKOUT LEBIH MUDAH,
             <span className="block text-fit-red">
-              HASIL LEBIH MAKSIMAL.
+              HASIL LEBIH MAKSIMAL
             </span>
           </h2>
 
@@ -68,7 +68,7 @@ function KeunggulanLayanan() {
             return (
               <div
                 key={index}
-                className="group rounded-2xl border border-white/10 bg-black-88 p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-fit-red hover:shadow-xl"
+                className="gwo-card group rounded-2xl border border-white/10 bg-black-88 p-7 shadow-sm hover:border-fit-red hover:shadow-xl"
               >
                 {/* ICON */}
                 <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F01E2C]/10 text-fit-red transition-colors duration-300 group-hover:bg-fit-red group-hover:text-white">
