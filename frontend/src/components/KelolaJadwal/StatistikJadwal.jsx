@@ -63,36 +63,39 @@ function StatistikJadwal({ jadwal = [] }) {
   ]
 
   return (
-    <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {statistik.map((item) => {
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      {statistik.map((item, index) => {
         const Icon = item.icon
 
         return (
           <div
             key={item.judul}
-            className="group rounded-2xl border border-white/5 bg-[#1F1F1F] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#F01E2C]/30 hover:shadow-lg hover:shadow-black/20"
+            style={{ animationDelay: `${index * 100}ms` }}
+            className="animate-[fadeUp_0.6s_ease-out_both]"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-[#B8B8B8]">
-                  {item.judul}
-                </p>
+            <div className="gwo-card group h-full min-w-0 rounded-2xl border border-[#292929] bg-[#171717] p-3 sm:p-5">
+              <div className="flex items-center justify-between gap-2 sm:gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] leading-snug text-[#888888] sm:text-xs">
+                    {item.judul}
+                  </p>
 
-                <h3 className="mt-3 text-3xl font-bold text-[#F5F5F5]">
-                  {item.jumlah}
-                </h3>
+                  <h3 className="mt-2 text-xl font-bold text-white transition-colors duration-300 group-hover:text-fit-red sm:text-2xl">
+                    {item.jumlah}
+                  </h3>
+                </div>
+
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.bgIcon} ${item.warna} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 sm:h-11 sm:w-11`}
+                >
+                  <Icon size={19} />
+                </div>
               </div>
 
-              <div
-                className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.bgIcon}`}
-              >
-                <Icon className={`text-xl ${item.warna}`} />
-              </div>
+              <p className="mt-2 text-[9px] leading-relaxed text-[#777777] sm:mt-3 sm:text-xs">
+                {item.keterangan}
+              </p>
             </div>
-
-            <p className="mt-4 text-xs text-[#888888]">
-              {item.keterangan}
-            </p>
           </div>
         )
       })}

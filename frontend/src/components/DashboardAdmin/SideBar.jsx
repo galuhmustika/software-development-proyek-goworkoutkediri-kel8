@@ -50,7 +50,6 @@ function SideBar({
 
         {/* HEADER SIDEBAR */}
         <div className="flex h-[76px] items-center justify-between border-b border-[#292929] px-6">
-
           <div className="transition-transform duration-500 ease-out">
             <h2 className="text-lg font-extrabold tracking-wide text-white">
               GO WORKOUT
@@ -64,7 +63,7 @@ function SideBar({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-2 text-[#AAAAAA] transition-all duration-300 hover:rotate-90 hover:bg-[#292929] hover:text-white active:scale-90"
+            className="gwo-button rounded-lg p-2 text-[#AAAAAA] hover:rotate-90 hover:bg-[#292929] hover:text-white"
             aria-label="Tutup sidebar"
           >
             <FiX size={20} />
@@ -73,7 +72,6 @@ function SideBar({
 
         {/* MENU */}
         <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-6">
-
           <p className="mb-4 px-3 text-[10px] font-semibold uppercase tracking-[2px] text-[#666666]">
             Menu Utama
           </p>
@@ -95,7 +93,7 @@ function SideBar({
                     ? `${index * 35}ms`
                     : '0ms',
                 }}
-                className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-left text-xs font-medium transition-all duration-300 ease-out active:scale-[0.98] ${
+                className={`gwo-button group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-left text-xs font-medium ${
                   sidebarOpen
                     ? 'translate-x-0 opacity-100'
                     : '-translate-x-2 opacity-90'
@@ -105,7 +103,6 @@ function SideBar({
                     : 'text-[#999999] hover:translate-x-1 hover:bg-[#222222] hover:text-white'
                 }`}
               >
-
                 {/* ICON */}
                 <Icon
                   size={18}
@@ -120,7 +117,6 @@ function SideBar({
                 <span className="transition-transform duration-300 group-hover:translate-x-0.5">
                   {item.nama}
                 </span>
-
               </button>
             )
           })}
@@ -128,9 +124,7 @@ function SideBar({
 
         {/* ADMIN PROFILE / LOGOUT */}
         <div className="border-t border-[#292929] p-4">
-
           <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#202020] p-3 transition-all duration-300 hover:bg-[#262626]">
-
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-fit-red text-xs font-bold text-white transition-transform duration-300 hover:scale-105">
               A
             </div>
@@ -152,7 +146,7 @@ function SideBar({
             onClick={() => {
               window.location.href = '/'
             }}
-            className="group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-[#AAAAAA] transition-all duration-300 ease-out hover:translate-x-1 hover:bg-red-500/10 hover:text-fit-red active:scale-[0.98]"
+            className="gwo-button group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-[#AAAAAA] hover:translate-x-1 hover:bg-red-500/10 hover:text-fit-red"
           >
             <FiLogOut
               size={18}
@@ -161,7 +155,6 @@ function SideBar({
 
             <span>Keluar</span>
           </button>
-
         </div>
       </aside>
     </>

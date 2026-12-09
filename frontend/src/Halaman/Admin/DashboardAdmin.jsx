@@ -21,6 +21,7 @@ import GrafikPelanggan from '../../components/DashboardAdmin/GrafikPelanggan'
 // HALAMAN ADMIN
 import KelolaBooking from './KelolaBooking'
 import KelolaJadwal from './KelolaJadwal'
+import KelolaCash from './KelolaCash'
 
 function DashboardAdmin() {
   const [menuAktif, setMenuAktif] = useState('Dashboard')
@@ -85,12 +86,24 @@ function DashboardAdmin() {
     },
   ])
 
+  // DATA BOOKING UNTUK KELOLA CASH
+  const bookingCash = pesananTerbaru.map((item) => ({
+    ...item,
+    idBooking: item.id,
+    namaPelanggan: item.nama,
+    totalTagihan:
+      typeof item.totalBiaya === 'number'
+        ? item.totalBiaya
+        : Number(
+            String(item.totalBiaya || '').replace(/[^\d]/g, '')
+          ) || 0,
+  }))
+
   // PINDAH MENU
   const handlePilihMenu = (namaMenu) => {
     setMenuAktif(namaMenu)
     setSidebarOpen(false)
 
-    // Kembalikan posisi halaman ke atas
     window.scrollTo({
       top: 0,
       behavior: 'instant',
@@ -180,6 +193,9 @@ function DashboardAdmin() {
 
       case 'Kelola Jadwal':
         return <KelolaJadwal />
+
+      case 'Kelola Cash':
+        return <KelolaCash booking={bookingCash} />
 
       case 'Dashboard':
         return (

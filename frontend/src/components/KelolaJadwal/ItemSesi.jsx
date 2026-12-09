@@ -26,9 +26,7 @@ function ItemSesi({ sesi, onEdit, onHapus }) {
       : 'bg-green-500/10 text-green-400'
 
   const persentase =
-    kuota > 0
-      ? Math.min((booking / kuota) * 100, 100)
-      : 0
+    kuota > 0 ? Math.min((booking / kuota) * 100, 100) : 0
 
   return (
     <div className="min-w-0 rounded-xl border border-white/5 bg-[#171717] p-4 transition duration-300 hover:border-white/10 sm:p-5">
@@ -36,15 +34,12 @@ function ItemSesi({ sesi, onEdit, onHapus }) {
         <div>
           <div className="flex items-center gap-2">
             <FiClock className="shrink-0 text-[#F01E2C]" />
-
             <h3 className="text-lg font-bold text-white">
               {sesi.jamMulai} - {sesi.jamSelesai}
             </h3>
           </div>
 
-          <span
-            className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${warnaStatus}`}
-          >
+          <span className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${warnaStatus}`}>
             {status}
           </span>
         </div>
@@ -78,7 +73,6 @@ function ItemSesi({ sesi, onEdit, onHapus }) {
             <FiUsers />
             Penggunaan kuota
           </span>
-
           <span className="font-semibold text-white">
             {booking}/{kuota} orang
           </span>

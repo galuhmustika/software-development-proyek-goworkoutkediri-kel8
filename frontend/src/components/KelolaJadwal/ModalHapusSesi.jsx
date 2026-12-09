@@ -11,6 +11,15 @@ function ModalHapusSesi({
 
   const sudahAdaBooking = Number(sesi.jumlahBooking || 0) > 0
 
+  const tanggalTampil = new Date(
+    `${sesi.tanggal}T00:00:00`
+  ).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+
   return (
     <div
       className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -46,18 +55,9 @@ function ModalHapusSesi({
           <p className="font-semibold text-white">
             {sesi.jamMulai} - {sesi.jamSelesai}
           </p>
-
-          <p className="mt-1 text-xs text-[#888888]">
-            {new Date(`${sesi.tanggal}T00:00:00`).toLocaleDateString(
-              'id-ID',
-              {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              }
-            )}
+          <p className="mt-1 text-xs capitalize text-[#888888]">
+            {tanggalTampil}
           </p>
-
           <p className="mt-2 text-xs text-[#AAAAAA]">
             Booking terdaftar: {Number(sesi.jumlahBooking || 0)}
           </p>

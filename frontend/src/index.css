@@ -78,6 +78,8 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .gwo-card:hover {
     transform: translateY(-3px);
+    border-color: rgba(240, 30, 44, 0.5);
+    box-shadow: 0 8px 20px rgba(120, 0, 0, 0.1);
   }
 }
 
@@ -86,6 +88,7 @@ body {
   .gwo-card:active {
     transform: scale(0.98);
     border-color: #F01E2C;
+    box-shadow: 0 6px 18px rgba(240, 30, 44, 0.15);
     transition-duration: 120ms;
   }
 }
