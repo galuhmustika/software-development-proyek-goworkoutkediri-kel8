@@ -20,11 +20,11 @@ function TransitionLogin({ aktif }) {
         <FiActivity
           className="mx-auto mb-5"
           size={52}
-          strokeWidth={1.8}
+          strokeWidth={1.5}
         />
 
         <h2 className="text-2xl font-bold tracking-wide sm:text-3xl">
-          GO WORK OUT KEDIRI
+          GO WORKOUT KEDIRI
         </h2>
 
         <p className="mt-3 text-sm text-white/75">

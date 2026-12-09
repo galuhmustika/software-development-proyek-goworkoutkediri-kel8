@@ -1,4 +1,6 @@
-import { useState } from 'react'
+
+import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 import {
   FiSearch,
@@ -32,6 +34,21 @@ function TabelPesanan({
   const menungguKonfirmasi = (status) =>
     status === 'Menunggu Konfirmasi'
 
+  // TUTUP MENU SAAT SCROLL ATAU UKURAN LAYAR BERUBAH
+  useEffect(() => {
+    if (!menuTerbuka) return
+
+    const tutupMenu = () => setMenuTerbuka(null)
+
+    window.addEventListener('scroll', tutupMenu, true)
+    window.addEventListener('resize', tutupMenu)
+
+    return () => {
+      window.removeEventListener('scroll', tutupMenu, true)
+      window.removeEventListener('resize', tutupMenu)
+    }
+  }, [menuTerbuka])
+
   // BUKA HALAMAN KELOLA BOOKING
   const bukaKelolaBooking = () => {
     setMenuTerbuka(null)
@@ -49,61 +66,85 @@ function TabelPesanan({
     setMenuTerbuka(null)
   }
 
+  // BUKA MENU DENGAN POSISI OTOMATIS
+  const bukaMenuAksi = (event, pesanan) => {
+    if (menuTerbuka?.pesanan.id === pesanan.id) {
+      setMenuTerbuka(null)
+      return
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect()
+
+    const lebarMenu = 208
+    const jumlahAksi = menungguKonfirmasi(pesanan.status) ? 2 : 1
+    const tinggiMenu = jumlahAksi * 44 + 12
+    const batasLayar = 12
+    const jarak = 8
+
+    // POSISI HORIZONTAL
+    let left = rect.right - lebarMenu
+
+    left = Math.max(
+      batasLayar,
+      Math.min(
+        left,
+        window.innerWidth - lebarMenu - batasLayar
+      )
+    )
+
+    // POSISI VERTIKAL
+    let top = rect.bottom + jarak
+
+    if (top + tinggiMenu > window.innerHeight - batasLayar) {
+      top = rect.top - tinggiMenu - jarak
+    }
+
+    top = Math.max(
+      batasLayar,
+      Math.min(
+        top,
+        window.innerHeight - tinggiMenu - batasLayar
+      )
+    )
+
+    setMenuTerbuka({
+      pesanan,
+      top,
+      left,
+    })
+  }
+
   // MENU TITIK TIGA
   const MenuAksi = ({ pesanan }) => {
-    const terbuka = menuTerbuka === pesanan.id
+    const terbuka = menuTerbuka?.pesanan.id === pesanan.id
 
     return (
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() =>
-            setMenuTerbuka(terbuka ? null : pesanan.id)
-          }
-          className={`rounded-lg p-2 transition-all duration-300 active:scale-90 ${
-            terbuka
-              ? 'bg-[#F01E2C]/10 text-fit-red'
-              : 'text-[#777777] hover:bg-[#F01E2C]/10 hover:text-fit-red'
-          }`}
-          aria-label={`Pilihan pesanan ${pesanan.nama}`}
-          aria-expanded={terbuka}
-        >
-          <FiMoreHorizontal size={20} />
-        </button>
-
-        {terbuka && (
-          <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-[#353535] bg-[#1C1C1C] py-1.5 shadow-2xl shadow-black/50 animate-[fadeUp_0.2s_ease-out_both]">
-
-            {menungguKonfirmasi(pesanan.status) && (
-              <button
-                type="button"
-                onClick={() => konfirmasiBooking(pesanan)}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-medium text-emerald-400 transition-all duration-200 hover:bg-emerald-500/10"
-              >
-                <FiCheckCircle size={16} />
-                Konfirmasi Pesanan
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={bukaKelolaBooking}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-medium text-[#CCCCCC] transition-all duration-200 hover:bg-[#2A2A2A] hover:text-white"
-            >
-              <FiShoppingBag size={16} />
-              Kelola Booking
-            </button>
-          </div>
-        )}
-      </div>
+      <button
+        type="button"
+        onClick={(event) => bukaMenuAksi(event, pesanan)}
+        className={`relative z-10 rounded-lg p-2 transition-all duration-300 active:scale-90 ${
+          terbuka
+            ? 'bg-[#F01E2C]/10 text-fit-red'
+            : 'text-[#777777] hover:bg-[#F01E2C]/10 hover:text-fit-red'
+        }`}
+        aria-label={`Pilihan pesanan ${pesanan.nama}`}
+        aria-expanded={terbuka}
+      >
+        <FiMoreHorizontal size={20} />
+      </button>
     )
   }
 
+  // STYLE STATUS
+  const statusStyle = (status) =>
+    getStatusStyle?.(status) ||
+    'border-[#444444] bg-[#333333] text-[#B8B8B8]'
+
   return (
-    <div className="animate-[fadeUp_0.7s_ease-out_0.3s_both]">
+    <div className="md:animate-[fadeUp_0.7s_ease-out_0.3s_both]">
 
       {/* KARTU TABEL PESANAN */}
-      <section className="gwo-card group overflow-hidden rounded-2xl border border-[#292929] bg-[#171717] transition-all duration-300 hover:border-[#F01E2C]/70">
+      <section className="gwo-card group overflow-visible rounded-2xl border border-[#292929] bg-[#171717] transition-all duration-300 hover:border-[#F01E2C]/70">
 
         {/* HEADER */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#292929] px-5 py-5 sm:px-6">
@@ -145,7 +186,10 @@ function TabelPesanan({
             <input
               type="text"
               value={kataKunci}
-              onChange={(event) => setKataKunci(event.target.value)}
+              onChange={(event) => {
+                setKataKunci(event.target.value)
+                setMenuTerbuka(null)
+              }}
               placeholder="Cari nama pelanggan atau ID pesanan..."
               className="w-full bg-transparent py-3 text-xs text-white outline-none placeholder:text-[#777777]"
             />
@@ -179,7 +223,10 @@ function TabelPesanan({
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#303030] text-xs font-bold text-white transition-all duration-300 hover:scale-105 hover:bg-fit-red">
-                          {pesanan.inisial}
+                          {pesanan.inisial ||
+                            (pesanan.nama || '?')
+                              .slice(0, 2)
+                              .toUpperCase()}
                         </div>
 
                         <div>
@@ -196,17 +243,17 @@ function TabelPesanan({
 
                     {/* PROGRAM */}
                     <td className="px-4 py-4 text-xs text-[#B8B8B8]">
-                      {pesanan.program}
+                      {pesanan.program || '-'}
                     </td>
 
                     {/* PELATIH */}
                     <td className="px-4 py-4 text-xs text-[#B8B8B8]">
-                      {pesanan.pelatih}
+                      {pesanan.pelatih || '-'}
                     </td>
 
                     {/* JADWAL */}
                     <td className="whitespace-nowrap px-4 py-4 text-xs text-[#B8B8B8]">
-                      {pesanan.jadwal}
+                      {pesanan.jadwal || '-'}
                     </td>
 
                     {/* TOTAL BIAYA */}
@@ -224,7 +271,7 @@ function TabelPesanan({
                     {/* STATUS */}
                     <td className="px-4 py-4">
                       <span
-                        className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-medium ${getStatusStyle(pesanan.status)}`}
+                        className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-medium ${statusStyle(pesanan.status)}`}
                       >
                         {pesanan.status}
                       </span>
@@ -262,20 +309,17 @@ function TabelPesanan({
         {/* ORDER CARDS MOBILE */}
         <div className="divide-y divide-[#292929] md:hidden">
           {pesananTersaring.length > 0 ? (
-            pesananTersaring.map((pesanan, index) => (
-              <div
-                key={pesanan.id}
-                style={{
-                  animationDelay: `${index * 80}ms`,
-                }}
-                className="animate-[fadeUp_0.5s_ease-out_both]"
-              >
-                <div className="gwo-card group/card space-y-3 p-4 transition-all duration-300 active:bg-[#222222]">
+            pesananTersaring.map((pesanan) => (
+              <div key={pesanan.id}>
+                <div className="gwo-card group/card space-y-3 p-4 transition-all duration-300 hover:bg-[#1D1D1D] active:bg-[#222222]">
 
                   {/* IDENTITAS PELANGGAN */}
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#303030] text-xs font-bold text-white transition-all duration-300 group-hover/card:bg-fit-red group-hover/card:scale-105">
-                      {pesanan.inisial}
+                      {pesanan.inisial ||
+                        (pesanan.nama || '?')
+                          .slice(0, 2)
+                          .toUpperCase()}
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -289,7 +333,7 @@ function TabelPesanan({
                     </div>
 
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-medium ${getStatusStyle(pesanan.status)}`}
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-medium ${statusStyle(pesanan.status)}`}
                     >
                       {pesanan.status}
                     </span>
@@ -299,25 +343,25 @@ function TabelPesanan({
                   </div>
 
                   {/* DETAIL PESANAN */}
-                  <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-2 gap-3 border-t border-[#303030] pt-3 text-xs">
                     <div>
                       <p className="text-[#777777]">Program</p>
                       <p className="mt-1 text-[#DDDDDD]">
-                        {pesanan.program}
+                        {pesanan.program || '-'}
                       </p>
                     </div>
 
                     <div>
                       <p className="text-[#777777]">Pelatih</p>
                       <p className="mt-1 text-[#DDDDDD]">
-                        {pesanan.pelatih}
+                        {pesanan.pelatih || '-'}
                       </p>
                     </div>
 
                     <div>
                       <p className="text-[#777777]">Jadwal</p>
                       <p className="mt-1 text-[#DDDDDD]">
-                        {pesanan.jadwal}
+                        {pesanan.jadwal || '-'}
                       </p>
                     </div>
 
@@ -383,8 +427,53 @@ function TabelPesanan({
 
           </div>
         </div>
-
       </section>
+
+      {/* DROPDOWN GLOBAL */}
+      {menuTerbuka &&
+        createPortal(
+          <>
+            {/* BACKDROP */}
+            <button
+              type="button"
+              aria-label="Tutup menu aksi"
+              className="fixed inset-0 z-[9998] cursor-default"
+              onClick={() => setMenuTerbuka(null)}
+            />
+
+            {/* MENU POPUP */}
+            <div
+              className="fixed z-[9999] w-52 overflow-hidden rounded-xl border border-[#353535] bg-[#1C1C1C] py-1.5 shadow-2xl shadow-black/50 animate-[fadeUp_0.2s_ease-out_both]"
+              style={{
+                top: menuTerbuka.top,
+                left: menuTerbuka.left,
+              }}
+            >
+              {menungguKonfirmasi(menuTerbuka.pesanan.status) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    konfirmasiBooking(menuTerbuka.pesanan)
+                  }
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-medium text-emerald-400 transition-all duration-200 hover:bg-emerald-500/10"
+                >
+                  <FiCheckCircle size={16} />
+                  Konfirmasi Pesanan
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={bukaKelolaBooking}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-medium text-[#CCCCCC] transition-all duration-200 hover:bg-[#2A2A2A] hover:text-white"
+              >
+                <FiShoppingBag size={16} />
+                Kelola Booking
+              </button>
+            </div>
+          </>,
+          document.body
+        )}
     </div>
   )
 }

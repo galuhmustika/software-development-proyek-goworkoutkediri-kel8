@@ -17,7 +17,7 @@ function LoginAdmin() {
     setTimeout(() => {
       window.history.pushState({}, '', '/admin/dashboard')
       setDashboardAktif(true)
-    }, 1800)
+    }, 1500)
   }
 
   // LANGSUNG TAMPILKAN DASHBOARD SETELAH TRANSISI

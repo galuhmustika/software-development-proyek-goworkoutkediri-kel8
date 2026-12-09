@@ -1,3 +1,4 @@
+
 import {
   FiGrid,
   FiCalendar,
@@ -149,7 +150,7 @@ function SideBar({
           <button
             type="button"
             onClick={() => {
-              window.location.href = '/admin/login'
+              window.location.href = '/'
             }}
             className="group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-[#AAAAAA] transition-all duration-300 ease-out hover:translate-x-1 hover:bg-red-500/10 hover:text-fit-red active:scale-[0.98]"
           >

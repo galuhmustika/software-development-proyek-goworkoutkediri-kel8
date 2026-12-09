@@ -1,18 +1,26 @@
+
 import { useState } from 'react'
+
 import {
   FiShoppingBag,
   FiClock,
   FiCheckCircle,
   FiDollarSign,
+  FiCalendar,
 } from 'react-icons/fi'
 
-import SideBar from '../../components/Admin/SideBar'
-import TopBar from '../../components/Admin/TopBar'
-import RingkasanCard from '../../components/Admin/RingkasanCard'
-import TabelPesanan from '../../components/Admin/TabelPesanan'
-import InfoAktivitas from '../../components/Admin/InfoAktivitas'
-import GrafikPendapatan from '../../components/Admin/GrafikPendapatan'
-import GrafikPelanggan from '../../components/Admin/GrafikPelanggan'
+// COMPONENTS DASHBOARD
+import SideBar from '../../components/DashboardAdmin/SideBar'
+import TopBar from '../../components/DashboardAdmin/TopBar'
+import RingkasanCard from '../../components/DashboardAdmin/RingkasanCard'
+import TabelPesanan from '../../components/DashboardAdmin/TabelPesanan'
+import InfoAktivitas from '../../components/DashboardAdmin/InfoAktivitas'
+import GrafikPendapatan from '../../components/DashboardAdmin/GrafikPendapatan'
+import GrafikPelanggan from '../../components/DashboardAdmin/GrafikPelanggan'
+
+// HALAMAN ADMIN
+import KelolaBooking from './KelolaBooking'
+import KelolaJadwal from './KelolaJadwal'
 
 function DashboardAdmin() {
   const [menuAktif, setMenuAktif] = useState('Dashboard')
@@ -77,7 +85,19 @@ function DashboardAdmin() {
     },
   ])
 
-  // KONFIRMASI PESANAN DARI DASHBOARD
+  // PINDAH MENU
+  const handlePilihMenu = (namaMenu) => {
+    setMenuAktif(namaMenu)
+    setSidebarOpen(false)
+
+    // Kembalikan posisi halaman ke atas
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    })
+  }
+
+  // KONFIRMASI PESANAN
   const handleKonfirmasiPesanan = (idPesanan) => {
     setPesananTerbaru((pesananSebelumnya) =>
       pesananSebelumnya.map((pesanan) => {
@@ -96,13 +116,11 @@ function DashboardAdmin() {
     )
   }
 
-  // HITUNG JUMLAH PESANAN MENUNGGU
+  // JUMLAH PESANAN MENUNGGU
   const jumlahMenungguDiDaftar = pesananTerbaru.filter(
     (pesanan) => pesanan.status === 'Menunggu Konfirmasi'
   ).length
 
-  // Angka 12 merupakan total contoh awal, termasuk pesanan
-  // yang tidak ditampilkan pada daftar lima pesanan terbaru.
   const jumlahMenunggu = 10 + jumlahMenungguDiDaftar
 
   // DATA RINGKASAN
@@ -137,7 +155,7 @@ function DashboardAdmin() {
     },
   ]
 
-  // STYLE STATUS PESANAN
+  // STYLE STATUS
   const getStatusStyle = (status) => {
     if (status === 'Menunggu Konfirmasi') {
       return 'bg-amber-500/10 text-amber-400'
@@ -156,90 +174,100 @@ function DashboardAdmin() {
 
   // KONTEN HALAMAN
   const renderKonten = () => {
-    if (menuAktif !== 'Dashboard') {
-      return (
-        <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-[#292929] bg-[#171717] px-6 text-center">
-          <h2 className="text-xl font-bold text-white">
-            {menuAktif}
-          </h2>
+    switch (menuAktif) {
+      case 'Kelola Booking Pelanggan':
+        return <KelolaBooking />
 
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-[#888888]">
-            Halaman {menuAktif.toLowerCase()} akan digunakan
-            untuk mengelola data Go Work Out Kediri.
-            Fitur ini akan dikembangkan pada tahap berikutnya.
-          </p>
+      case 'Kelola Jadwal':
+        return <KelolaJadwal />
 
-          <button
-            type="button"
-            onClick={() => setMenuAktif('Dashboard')}
-            className="mt-6 rounded-xl bg-fit-red px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-red-700 active:scale-95"
-          >
-            Kembali ke Dashboard
-          </button>
-        </div>
-      )
-    }
+      case 'Dashboard':
+        return (
+          <>
+            {/* JUDUL HALAMAN */}
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="page-title-enter text-2xl font-bold text-white transition-colors duration-300 hover:text-[#F01E2C] sm:text-3xl">
+                  Dashboard
+                </h1>
 
-    return (
-      <>
-        {/* PAGE TITLE */}
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-white sm:text-3xl">
-              Dashboard
-            </h1>
+                <p className="page-subtitle-enter mt-2 text-sm text-[#888888]">
+                  Selamat datang kembali, Admin!
+                </p>
+              </div>
 
-            <p className="mt-2 text-sm text-[#888888]">
-              Selamat datang kembali, Admin!
+              <div className="page-date-enter flex items-center gap-2 rounded-xl border border-[#303030] bg-[#1A1A1A] px-4 py-2.5 text-xs text-[#B8B8B8] transition-all duration-300 hover:border-[#F01E2C]/60 hover:bg-[#20191A] hover:text-white">
+                <FiCalendar size={14} />
+
+                {new Date().toLocaleDateString('id-ID', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </div>
+            </div>
+
+            {/* RINGKASAN */}
+            <RingkasanCard ringkasan={ringkasan} />
+
+            {/* GRAFIK */}
+            <div className="my-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <GrafikPendapatan />
+              <GrafikPelanggan />
+            </div>
+
+            {/* PESANAN TERBARU */}
+            <TabelPesanan
+              pesananTerbaru={pesananTerbaru}
+              getStatusStyle={getStatusStyle}
+              setMenuAktif={handlePilihMenu}
+              onKonfirmasiPesanan={handleKonfirmasiPesanan}
+            />
+
+            {/* AKTIVITAS */}
+            <InfoAktivitas />
+          </>
+        )
+
+      default:
+        return (
+          <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-[#292929] bg-[#171717] px-6 text-center">
+            <h2 className="text-xl font-bold text-white">
+              {menuAktif}
+            </h2>
+
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#888888]">
+              Halaman {menuAktif.toLowerCase()} akan digunakan
+              untuk mengelola data Go Work Out Kediri.
+              Fitur ini akan dikembangkan pada tahap berikutnya.
             </p>
+
+            <button
+              type="button"
+              onClick={() => handlePilihMenu('Dashboard')}
+              className="gwo-button mt-6 rounded-xl bg-fit-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+            >
+              Kembali ke Dashboard
+            </button>
           </div>
-
-          <div className="rounded-xl border border-[#303030] bg-[#1A1A1A] px-4 py-2.5 text-xs text-[#B8B8B8]">
-            {new Date().toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-          </div>
-        </div>
-
-        {/* SUMMARY CARDS */}
-        <RingkasanCard ringkasan={ringkasan} />
-
-        {/* GRAFIK STATISTIK */}
-        <div className="my-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <GrafikPendapatan />
-          <GrafikPelanggan />
-        </div>
-
-        {/* PESANAN TERBARU */}
-        <TabelPesanan
-          pesananTerbaru={pesananTerbaru}
-          getStatusStyle={getStatusStyle}
-          setMenuAktif={setMenuAktif}
-          onKonfirmasiPesanan={handleKonfirmasiPesanan}
-        />
-
-        {/* INFO AKTIVITAS */}
-        <InfoAktivitas />
-      </>
-    )
+        )
+    }
   }
 
   return (
-    <main className="min-h-screen bg-[#0D0D0D] font-[Poppins] text-white">
+    <main className="min-h-screen overflow-x-hidden bg-[#0D0D0D] font-[Poppins] text-white">
 
       {/* SIDEBAR */}
       <SideBar
         menuAktif={menuAktif}
-        setMenuAktif={setMenuAktif}
+        setMenuAktif={handlePilihMenu}
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
       />
 
-      {/* MAIN AREA */}
+      {/* AREA UTAMA */}
       <div
-        className={`min-h-screen transition-all duration-300 ease-in-out ${
+        className={`min-h-screen min-w-0 transition-[padding] duration-300 ease-in-out ${
           sidebarOpen ? 'lg:pl-[270px]' : 'lg:pl-0'
         }`}
       >
@@ -248,11 +276,14 @@ function DashboardAdmin() {
           menuAktif={menuAktif}
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
-          setMenuAktif={setMenuAktif}
+          setMenuAktif={handlePilihMenu}
         />
 
-        {/* PAGE CONTENT */}
-        <div className="mx-auto max-w-[1600px] px-4 py-7 sm:px-7 lg:px-9 lg:py-9">
+        {/* KONTEN */}
+        <div
+          key={menuAktif}
+          className="mx-auto min-h-[70vh] w-full max-w-[1600px] animate-[fadeUp_0.35s_ease-out_both] px-4 py-7 sm:px-7 lg:px-9 lg:py-9"
+        >
           {renderKonten()}
         </div>
 
