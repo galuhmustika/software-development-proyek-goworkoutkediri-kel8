@@ -31,6 +31,14 @@ function KelolaGaleri() {
   const [modalHapus, setModalHapus] = useState(null)
   const [notifikasi, setNotifikasi] = useState('')
 
+  // ANIMASI KEMUNCULAN
+  const animasiCard = (delay) => ({
+    animationDelay: `${delay}ms`,
+  })
+
+  const cardAnimation =
+    'animate-[fadeUp_0.5s_ease-out_both]'
+
   // FILTER DAN PENGURUTAN GALERI
   const galeriTampil = useMemo(() => {
     const kataKunci = pencarian.toLowerCase().trim()
@@ -148,11 +156,14 @@ function KelolaGaleri() {
   }
 
   return (
-    <div className="w-full text-white">
+    <div className="min-h-screen min-w-0 w-full text-white">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
 
         {/* HEADER HALAMAN */}
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <div
+          className={`${cardAnimation} mb-7 flex flex-wrap items-end justify-between gap-3`}
+          style={animasiCard(0)}
+        >
           <div>
             <h1 className="page-title-enter text-2xl font-bold text-white transition-colors duration-300 hover:text-[#F01E2C] sm:text-3xl">
               Kelola Galeri
@@ -182,17 +193,25 @@ function KelolaGaleri() {
         )}
 
         {/* FILTER GALERI */}
-        <FilterGaleri
-          pencarian={pencarian}
-          setPencarian={setPencarian}
-          tanggal={tanggal}
-          setTanggal={setTanggal}
-          urutan={urutan}
-          setUrutan={setUrutan}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(100)}
+        >
+          <FilterGaleri
+            pencarian={pencarian}
+            setPencarian={setPencarian}
+            tanggal={tanggal}
+            setTanggal={setTanggal}
+            urutan={urutan}
+            setUrutan={setUrutan}
+          />
+        </div>
 
         {/* JUDUL KOLEKSI DAN TOMBOL TAMBAH */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div
+          className={`${cardAnimation} flex flex-wrap items-center justify-between gap-3 pt-1`}
+          style={animasiCard(200)}
+        >
           <div className="flex items-center gap-2">
             <FiImage size={17} className="text-[#F01E2C]" />
 
@@ -222,11 +241,16 @@ function KelolaGaleri() {
         </div>
 
         {/* DAFTAR FOTO */}
-        <DaftarGaleri
-          galeri={galeriTampil}
-          onEdit={bukaEdit}
-          onHapus={bukaHapus}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(300)}
+        >
+          <DaftarGaleri
+            galeri={galeriTampil}
+            onEdit={bukaEdit}
+            onHapus={bukaHapus}
+          />
+        </div>
 
       </div>
 

@@ -52,6 +52,14 @@ const informasiAwal = {
 function KelolaInformasi() {
   const [informasi, setInformasi] = useState(informasiAwal)
 
+  // ANIMASI KEMUNCULAN
+  const animasiCard = (delay) => ({
+    animationDelay: `${delay}ms`,
+  })
+
+  const cardAnimation =
+    'animate-[fadeUp_0.5s_ease-out_both]'
+
   const handleChange = (namaField, nilai) => {
     setInformasi((prev) => ({
       ...prev,
@@ -60,9 +68,13 @@ function KelolaInformasi() {
   }
 
   return (
-    <div className="space-y-6 animate-[fadeUp_0.35s_ease-out_both]">
+    <div className="min-h-screen min-w-0 space-y-6 text-white">
+
       {/* HEADER HALAMAN */}
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+      <div
+        className={`${cardAnimation} mb-7 flex flex-wrap items-end justify-between gap-3`}
+        style={animasiCard(0)}
+      >
         <div>
           <h1 className="page-title-enter text-2xl font-bold text-white transition-colors duration-300 hover:text-[#F01E2C] sm:text-3xl">
             Kelola Informasi
@@ -87,35 +99,67 @@ function KelolaInformasi() {
 
       {/* FORM INFORMASI LAYANAN */}
       <div className="space-y-6">
-        <FormAreaLayanan
-          data={informasi}
-          onChange={handleChange}
-        />
 
-        <FormJamOperasional
-          data={informasi}
-          onChange={handleChange}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(100)}
+        >
+          <FormAreaLayanan
+            data={informasi}
+            onChange={handleChange}
+          />
+        </div>
 
-        <FormLokasiKantor
-          data={informasi}
-          onChange={handleChange}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(200)}
+        >
+          <FormJamOperasional
+            data={informasi}
+            onChange={handleChange}
+          />
+        </div>
 
-        <FormBiayaLayanan
-          data={informasi}
-          onChange={handleChange}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(300)}
+        >
+          <FormLokasiKantor
+            data={informasi}
+            onChange={handleChange}
+          />
+        </div>
 
-        <FormPembayaran
-          data={informasi}
-          onChange={handleChange}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(400)}
+        >
+          <FormBiayaLayanan
+            data={informasi}
+            onChange={handleChange}
+          />
+        </div>
 
-        <FormKetentuanKontak
-          data={informasi}
-          onChange={handleChange}
-        />
+        <div
+          className={cardAnimation}
+          style={animasiCard(500)}
+        >
+          <FormPembayaran
+            data={informasi}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div
+          className={cardAnimation}
+          style={animasiCard(600)}
+        >
+          <FormKetentuanKontak
+            data={informasi}
+            onChange={handleChange}
+          />
+        </div>
+
       </div>
     </div>
   )

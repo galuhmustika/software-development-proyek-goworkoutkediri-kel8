@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { FiCalendar } from 'react-icons/fi'
 
@@ -28,7 +29,6 @@ function formatTanggal(tanggal) {
   )
 }
 
-// Mengubah jam HH:mm menjadi angka menit.
 function waktuKeMenit(waktu) {
   if (!waktu || !waktu.includes(':')) return 0
 
@@ -37,7 +37,6 @@ function waktuKeMenit(waktu) {
   return jam * 60 + menit
 }
 
-// Memeriksa apakah dua rentang waktu bertabrakan.
 function waktuBertabrakan(
   jamMulaiA,
   jamSelesaiA,
@@ -52,10 +51,9 @@ function waktuBertabrakan(
   return mulaiA < selesaiB && selesaiA > mulaiB
 }
 
-function KelolaJadwal() {
+function KelolaJadwal({ jadwal, setJadwal }) {
   const hariIni = tanggalHariIni()
 
-  const [jadwal, setJadwal] = useState([])
   const [tanggalTerpilih, setTanggalTerpilih] = useState([hariIni])
   const [tanggalAktif, setTanggalAktif] = useState(hariIni)
 
@@ -68,7 +66,6 @@ function KelolaJadwal() {
   const [pesan, setPesan] = useState('')
   const [jenisPesan, setJenisPesan] = useState('success')
 
-  // Notifikasi menghilang otomatis.
   useEffect(() => {
     if (!pesan) return
 
@@ -84,7 +81,6 @@ function KelolaJadwal() {
     setJenisPesan(jenis)
   }
 
-  // Memilih atau membatalkan tanggal pada kalender.
   const toggleTanggal = (tanggal) => {
     const sudahDipilih = tanggalTerpilih.includes(tanggal)
 
@@ -109,7 +105,6 @@ function KelolaJadwal() {
     }
   }
 
-  // Memilih tanggal aktif sekaligus memasukkannya ke pilihan.
   const pilihTanggalAktif = (tanggal) => {
     setTanggalAktif(tanggal)
 
@@ -120,13 +115,11 @@ function KelolaJadwal() {
     )
   }
 
-  // Menghapus seluruh pilihan tanggal.
   const resetPilihanTanggal = () => {
     setTanggalTerpilih([])
     setTanggalAktif('')
   }
 
-  // Membuka modal tambah sesi.
   const bukaTambahSesi = () => {
     if (tanggalTerpilih.length === 0) {
       tampilkanPesan(
@@ -140,13 +133,11 @@ function KelolaJadwal() {
     setModalSesiOpen(true)
   }
 
-  // Membuka modal edit sesi.
   const bukaEditSesi = (sesi) => {
     setSesiEdit(sesi)
     setModalSesiOpen(true)
   }
 
-  // Membuka modal hapus sesi.
   const bukaHapusSesi = (sesi) => {
     setSesiHapus(sesi)
     setModalHapusOpen(true)
@@ -162,11 +153,8 @@ function KelolaJadwal() {
     setSesiHapus(null)
   }
 
-  // Menyimpan sesi baru atau memperbarui sesi lama.
   const handleSimpanSesi = (dataBaru) => {
-    // =========================
     // MODE EDIT
-    // =========================
     if (sesiEdit) {
       const kuota = Number(dataBaru.kuota)
       const jumlahBooking = Number(
@@ -241,9 +229,7 @@ function KelolaJadwal() {
       return
     }
 
-    // =========================
     // MODE TAMBAH
-    // =========================
     const daftarSesiBaru = Array.isArray(
       dataBaru.sesiPerTanggal
     )
@@ -258,7 +244,6 @@ function KelolaJadwal() {
       return
     }
 
-    // Pastikan tidak ada tanggal yang masuk dua kali.
     const tanggalBaru = daftarSesiBaru.map(
       (item) => item.tanggal
     )
@@ -271,7 +256,6 @@ function KelolaJadwal() {
       return
     }
 
-    // Validasi jam dan kuota setiap sesi.
     for (const sesi of daftarSesiBaru) {
       const kuota = Number(sesi.kuota)
 
@@ -298,7 +282,6 @@ function KelolaJadwal() {
       }
     }
 
-    // Periksa bentrok dengan jadwal yang sudah ada.
     for (const sesi of daftarSesiBaru) {
       if (sesi.status !== 'Aktif') continue
 
@@ -323,7 +306,6 @@ function KelolaJadwal() {
       }
     }
 
-    // Buat satu data sesi untuk setiap tanggal.
     const waktuDibuat = new Date().toISOString()
 
     const sesiDenganId = daftarSesiBaru.map(
@@ -371,7 +353,6 @@ function KelolaJadwal() {
     )
   }
 
-  // Menghapus satu sesi.
   const handleHapusSesi = () => {
     if (!sesiHapus) return
 
@@ -393,7 +374,6 @@ function KelolaJadwal() {
     tampilkanPesan('Sesi berhasil dihapus.')
   }
 
-  // Tanggal saat ini untuk header.
   const tanggalSekarang = new Date().toLocaleDateString(
     'id-ID',
     {
@@ -403,7 +383,6 @@ function KelolaJadwal() {
     }
   )
 
-  // Animasi masuk bertahap pada wrapper.
   const animasiCard = (delay) => ({
     animationDelay: `${delay}ms`,
   })
@@ -495,8 +474,7 @@ function KelolaJadwal() {
                     : 'bg-green-500'
                 }`}
                 style={{
-                  animation:
-                    'toastProgress 3.5s linear forwards',
+                  animation: 'toastProgress 3.5s linear forwards',
                 }}
               />
             </div>
@@ -536,7 +514,7 @@ function KelolaJadwal() {
       {/* KONTEN UTAMA */}
       <div className="mt-6 grid min-w-0 grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-[1fr_1.15fr]">
 
-        {/* KOLOM KIRI: KALENDER */}
+        {/* KALENDER */}
         <div
           className={cardAnimation}
           style={animasiCard(200)}
@@ -551,10 +529,8 @@ function KelolaJadwal() {
           />
         </div>
 
-        {/* KOLOM KANAN */}
+        {/* DAFTAR DAN JADWAL MENDATANG */}
         <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
-
-          {/* DAFTAR SESI */}
           <div
             className={cardAnimation}
             style={animasiCard(300)}
@@ -570,18 +546,16 @@ function KelolaJadwal() {
             />
           </div>
 
-          {/* JADWAL MENDATANG */}
           <div
             className={cardAnimation}
             style={animasiCard(400)}
           >
             <JadwalMendatang jadwal={jadwal} />
           </div>
-
         </div>
       </div>
 
-      {/* MODAL TAMBAH / EDIT SESI */}
+      {/* MODAL TAMBAH / EDIT */}
       <ModalSesi
         isOpen={modalSesiOpen}
         onClose={tutupModalSesi}
@@ -592,14 +566,13 @@ function KelolaJadwal() {
         tanggalTerpilih={tanggalTerpilih}
       />
 
-      {/* MODAL HAPUS SESI */}
+      {/* MODAL HAPUS */}
       <ModalHapusSesi
         isOpen={modalHapusOpen}
         sesi={sesiHapus}
         onClose={tutupModalHapus}
         onKonfirmasi={handleHapusSesi}
       />
-
     </div>
   )
 }

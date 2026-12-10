@@ -38,15 +38,26 @@ function ambilIdBooking(item, index = 0) {
   )
 }
 
-function KelolaCash({ booking = [] }) {
+function KelolaCash({
+  booking = [],
+  daftarPembayaran = {},
+  setDaftarPembayaran,
+}) {
   const [pencarian, setPencarian] = useState('')
   const [status, setStatus] = useState('Semua')
-  const [daftarPembayaran, setDaftarPembayaran] = useState({})
   const [transaksiAktif, setTransaksiAktif] = useState(null)
   const [modalInput, setModalInput] = useState(false)
   const [notifikasi, setNotifikasi] = useState('')
 
   const dataBooking = Array.isArray(booking) ? booking : []
+
+  // ANIMASI KEMUNCULAN
+  const animasiCard = (delay) => ({
+    animationDelay: `${delay}ms`,
+  })
+
+  const cardAnimation =
+    'animate-[fadeUp_0.5s_ease-out_both]'
 
   // FILTER BOOKING CASH
   const bookingCash = useMemo(() => {
@@ -74,6 +85,8 @@ function KelolaCash({ booking = [] }) {
 
   // INISIALISASI RIWAYAT PEMBAYARAN
   useEffect(() => {
+    if (!setDaftarPembayaran) return
+
     setDaftarPembayaran((sebelumnya) => {
       const berikutnya = { ...sebelumnya }
       let berubah = false
@@ -87,7 +100,7 @@ function KelolaCash({ booking = [] }) {
 
       return berubah ? berikutnya : sebelumnya
     })
-  }, [bookingCash])
+  }, [bookingCash, setDaftarPembayaran])
 
   // DATA TRANSAKSI TERBARU
   const transaksi = useMemo(() => {
@@ -142,7 +155,6 @@ function KelolaCash({ booking = [] }) {
         sisaTagihan,
         statusPembayaran,
 
-        // RIWAYAT PEMBAYARAN DAN KETERANGAN
         pembayaran: pembayaran.map((bayar) => ({
           ...bayar,
           keterangan: bayar.keterangan || '',
@@ -189,7 +201,7 @@ function KelolaCash({ booking = [] }) {
 
   // SIMPAN PEMBAYARAN
   const simpanPembayaran = ({ nominal, keterangan }) => {
-    if (!detailTerbaru) return
+    if (!detailTerbaru || !setDaftarPembayaran) return
 
     const id = detailTerbaru.id
     const nominalValid = Number(nominal)
@@ -206,8 +218,6 @@ function KelolaCash({ booking = [] }) {
       id: `cash-${Date.now()}`,
       idBooking: detailTerbaru.idBooking,
       nominal: nominalValid,
-
-      // KETERANGAN TERSIMPAN DI SETIAP PEMBAYARAN
       keterangan: String(keterangan || '').trim(),
 
       tanggal: new Date().toLocaleString('id-ID', {
@@ -247,12 +257,14 @@ function KelolaCash({ booking = [] }) {
   )
 
   return (
-    <div className="min-h-screen bg-[#0D0D0D] text-white">
-
+    <div className="min-h-screen min-w-0 bg-[#0D0D0D] text-white">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
 
-        {/* JUDUL HALAMAN */}
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        {/* HEADER HALAMAN */}
+        <div
+          className={`${cardAnimation} mb-7 flex flex-wrap items-end justify-between gap-3`}
+          style={animasiCard(0)}
+        >
           <div>
             <h1 className="page-title-enter text-2xl font-bold text-white transition-colors duration-300 hover:text-[#F01E2C] sm:text-3xl">
               Kelola Cash
@@ -282,10 +294,18 @@ function KelolaCash({ booking = [] }) {
         )}
 
         {/* STATISTIK */}
-        <StatistikCash transaksi={transaksi} />
+        <div
+          className={cardAnimation}
+          style={animasiCard(100)}
+        >
+          <StatistikCash transaksi={transaksi} />
+        </div>
 
         {/* FILTER */}
-        <div className="animate-[fadeUp_0.6s_ease-out_0.1s_both]">
+        <div
+          className={cardAnimation}
+          style={animasiCard(200)}
+        >
           <FilterCash
             pencarian={pencarian}
             setPencarian={setPencarian}
@@ -295,7 +315,10 @@ function KelolaCash({ booking = [] }) {
         </div>
 
         {/* TABEL */}
-        <div className="animate-[fadeUp_0.6s_ease-out_0.2s_both]">
+        <div
+          className={cardAnimation}
+          style={animasiCard(300)}
+        >
           <TabelCash
             transaksi={transaksiTampil}
             onDetail={bukaDetail}
@@ -303,14 +326,19 @@ function KelolaCash({ booking = [] }) {
         </div>
 
         {/* TOTAL SISA TAGIHAN */}
-        <div className="gwo-card rounded-2xl border border-[#292929] bg-[#171717] p-4 sm:p-5">
-          <p className="text-xs text-[#888888]">
-            Total sisa tagihan seluruh transaksi Cash
-          </p>
+        <div
+          className={cardAnimation}
+          style={animasiCard(400)}
+        >
+          <div className="gwo-card rounded-2xl border border-[#292929] bg-[#171717] p-4 sm:p-5">
+            <p className="text-xs text-[#888888]">
+              Total sisa tagihan seluruh transaksi Cash
+            </p>
 
-          <h3 className="mt-2 text-xl font-bold text-amber-400 sm:text-2xl">
-            {formatRupiah(totalSisaTagihan)}
-          </h3>
+            <h3 className="mt-2 text-xl font-bold text-amber-400 sm:text-2xl">
+              {formatRupiah(totalSisaTagihan)}
+            </h3>
+          </div>
         </div>
 
       </div>
@@ -336,7 +364,6 @@ function KelolaCash({ booking = [] }) {
           onSimpan={simpanPembayaran}
         />
       )}
-
     </div>
   )
 }

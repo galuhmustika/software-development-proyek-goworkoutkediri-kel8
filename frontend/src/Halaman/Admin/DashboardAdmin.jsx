@@ -4,9 +4,9 @@ import { useState } from 'react'
 import {
   FiShoppingBag,
   FiClock,
-  FiCheckCircle,
   FiDollarSign,
   FiCalendar,
+  FiAward,
 } from 'react-icons/fi'
 
 // COMPONENTS DASHBOARD
@@ -24,17 +24,27 @@ import KelolaJadwal from './KelolaJadwal'
 import KelolaCash from './KelolaCash'
 import KelolaGaleri from './KelolaGaleri'
 import KelolaInformasi from './KelolaInformasi'
+import BukuLaporan from './BukuLaporan'
 
 function DashboardAdmin() {
   const [menuAktif, setMenuAktif] = useState('Dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  // DATA PESANAN CONTOH
-  const [pesananTerbaru, setPesananTerbaru] = useState([
+  // DATA JADWAL BERSAMA KELOLA JADWAL
+  const [jadwal, setJadwal] = useState([])
+
+  // DATA BOOKING UTAMA
+  const [booking, setBooking] = useState([
     {
       id: 'GWO-001',
       inisial: 'AP',
       nama: 'Andi Pratama',
+      whatsapp: '081234567890',
+      gender: 'Laki-laki',
+      kondisiKesehatan: 'Tidak ada keluhan',
+      tujuan: 'Meningkatkan kekuatan otot',
+      alamat: 'Kediri, Jawa Timur',
+      catatan: '',
       program: 'Personal Home',
       pelatih: 'Coach Elle',
       jadwal: '08 Des 2026 · 07.00',
@@ -46,6 +56,12 @@ function DashboardAdmin() {
       id: 'GWO-002',
       inisial: 'SR',
       nama: 'Siti Rahma',
+      whatsapp: '081234567891',
+      gender: 'Perempuan',
+      kondisiKesehatan: 'Tidak ada keluhan',
+      tujuan: 'Menjaga kebugaran tubuh',
+      alamat: 'Mojoroto, Kediri',
+      catatan: '',
       program: 'Personal Home',
       pelatih: 'Coach Erika',
       jadwal: '08 Des 2026 · 08.00',
@@ -57,7 +73,14 @@ function DashboardAdmin() {
       id: 'GWO-003',
       inisial: 'BS',
       nama: 'Budi Santoso',
+      whatsapp: '081234567892',
+      gender: 'Laki-laki',
+      kondisiKesehatan: 'Tidak ada keluhan',
+      tujuan: 'Membangun massa otot',
+      alamat: 'Pare, Kediri',
+      catatan: '',
       program: 'Group Home',
+      jumlahPeserta: 2,
       pelatih: 'Coach Ardian',
       jadwal: '09 Des 2026 · 09.00',
       totalBiaya: 'Rp75.000',
@@ -68,6 +91,12 @@ function DashboardAdmin() {
       id: 'GWO-004',
       inisial: 'DA',
       nama: 'Dewi Anggraini',
+      whatsapp: '081234567893',
+      gender: 'Perempuan',
+      kondisiKesehatan: 'Riwayat cedera lutut',
+      tujuan: 'Menurunkan berat badan',
+      alamat: 'Pesantren, Kediri',
+      catatan: 'Latihan dengan intensitas ringan',
       program: 'Personal Home',
       pelatih: 'Coach Galuh',
       jadwal: '09 Des 2026 · 19.30',
@@ -79,6 +108,12 @@ function DashboardAdmin() {
       id: 'GWO-005',
       inisial: 'RM',
       nama: 'Rizky Maulana',
+      whatsapp: '081234567894',
+      gender: 'Laki-laki',
+      kondisiKesehatan: 'Tidak ada keluhan',
+      tujuan: 'Meningkatkan stamina',
+      alamat: 'Ngasem, Kediri',
+      catatan: '',
       program: 'Personal Home',
       pelatih: 'Coach Vena',
       jadwal: '10 Des 2026 · 10.00',
@@ -86,10 +121,31 @@ function DashboardAdmin() {
       metodePembayaran: 'QRIS',
       status: 'Dikonfirmasi',
     },
+    {
+      id: 'GWO-006',
+      inisial: 'NF',
+      nama: 'Nadia Fitri',
+      whatsapp: '081234567895',
+      gender: 'Perempuan',
+      kondisiKesehatan: 'Tidak ada keluhan',
+      tujuan: 'Meningkatkan fleksibilitas',
+      alamat: 'Gurah, Kediri',
+      catatan: '',
+      program: 'Group Home',
+      jumlahPeserta: 2,
+      pelatih: 'Coach Elle',
+      jadwal: '11 Des 2026 · 07.00',
+      totalBiaya: 'Rp55.000',
+      metodePembayaran: 'BRI',
+      status: 'Dibatalkan',
+    },
   ])
 
+  // RIWAYAT PEMBAYARAN CASH BERSAMA KELOLA CASH
+  const [daftarPembayaranCash, setDaftarPembayaranCash] = useState({})
+
   // DATA BOOKING UNTUK KELOLA CASH
-  const bookingCash = pesananTerbaru.map((item) => ({
+  const bookingCash = booking.map((item) => ({
     ...item,
     idBooking: item.id,
     namaPelanggan: item.nama,
@@ -114,8 +170,8 @@ function DashboardAdmin() {
 
   // KONFIRMASI PESANAN
   const handleKonfirmasiPesanan = (idPesanan) => {
-    setPesananTerbaru((pesananSebelumnya) =>
-      pesananSebelumnya.map((pesanan) => {
+    setBooking((dataSebelumnya) =>
+      dataSebelumnya.map((pesanan) => {
         if (
           pesanan.id === idPesanan &&
           pesanan.status === 'Menunggu Konfirmasi'
@@ -131,42 +187,100 @@ function DashboardAdmin() {
     )
   }
 
-  // JUMLAH PESANAN MENUNGGU
-  const jumlahMenungguDiDaftar = pesananTerbaru.filter(
-    (pesanan) => pesanan.status === 'Menunggu Konfirmasi'
+  // TANGGAL HARI INI
+  const sekarang = new Date()
+  const tahun = sekarang.getFullYear()
+  const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
+  const hari = String(sekarang.getDate()).padStart(2, '0')
+
+  const hariIni = `${tahun}-${bulan}-${hari}`
+
+  // FORMAT RUPIAH SINGKAT
+  const formatRupiahSingkat = (nilai) => {
+    if (nilai >= 1000000) {
+      return `Rp ${(nilai / 1000000).toLocaleString('id-ID', {
+        maximumFractionDigits: 1,
+      })} jt`
+    }
+
+    if (nilai >= 1000) {
+      return `Rp ${(nilai / 1000).toLocaleString('id-ID', {
+        maximumFractionDigits: 1,
+      })} rb`
+    }
+
+    return `Rp ${nilai.toLocaleString('id-ID')}`
+  }
+
+  // TOTAL PENDAPATAN DARI PEMBAYARAN CASH YANG DITERIMA
+  const totalPendapatan = Object.values(daftarPembayaranCash).reduce(
+    (total, pembayaran) => {
+      if (!Array.isArray(pembayaran)) return total
+
+      return total + pembayaran.reduce(
+        (jumlah, item) => jumlah + Number(item.nominal || 0),
+        0
+      )
+    },
+    0
+  )
+
+  // JUMLAH SESI YANG MASIH TERSEDIA
+  const sesiTersedia = jadwal.filter(
+    (item) =>
+      item.status === 'Aktif' &&
+      item.tanggal >= hariIni &&
+      Number(item.jumlahBooking || 0) < Number(item.kuota || 0)
   ).length
 
-  const jumlahMenunggu = 10 + jumlahMenungguDiDaftar
+  // TOTAL BOOKING
+  const totalBooking = booking.length
+
+  // PROGRAM TERBANYAK
+  const jumlahProgram = booking.reduce((hasil, item) => {
+    const namaProgram = item.program || 'Tidak diketahui'
+
+    hasil[namaProgram] = (hasil[namaProgram] || 0) + 1
+
+    return hasil
+  }, {})
+
+  const programTerbanyak = Object.entries(jumlahProgram)
+    .sort((a, b) => b[1] - a[1])[0]
 
   // DATA RINGKASAN
   const ringkasan = [
     {
-      judul: 'Total Pesanan',
-      nilai: '128',
-      keterangan: 'Seluruh booking',
-      icon: FiShoppingBag,
+      judul: 'Total Pendapatan',
+      nilai: formatRupiahSingkat(totalPendapatan),
+      keterangan: 'Dari pembayaran Cash yang diterima',
+      icon: FiDollarSign,
+      warna: 'bg-fit-red/10 text-fit-red',
+    },
+    {
+      judul: 'Sesi Tersedia',
+      nilai: sesiTersedia.toString(),
+      keterangan: 'Slot aktif yang masih tersedia',
+      icon: FiClock,
       warna: 'bg-blue-500/10 text-blue-400',
     },
     {
-      judul: 'Menunggu Konfirmasi',
-      nilai: jumlahMenunggu.toString(),
-      keterangan: 'Perlu ditindaklanjuti',
-      icon: FiClock,
+      judul: 'Total Booking',
+      nilai: totalBooking.toString(),
+      keterangan: 'Seluruh booking tercatat',
+      icon: FiShoppingBag,
+      warna: 'bg-purple-500/10 text-purple-400',
+    },
+    {
+      judul: 'Program Terbanyak',
+      nilai: programTerbanyak
+        ? programTerbanyak[0]
+        : '-',
+      keterangan: programTerbanyak
+        ? `${programTerbanyak[1]} booking`
+        : 'Belum ada data booking',
+      icon: FiAward,
       warna: 'bg-amber-500/10 text-amber-400',
-    },
-    {
-      judul: 'Sesi Selesai',
-      nilai: '86',
-      keterangan: 'Latihan terselesaikan',
-      icon: FiCheckCircle,
-      warna: 'bg-emerald-500/10 text-emerald-400',
-    },
-    {
-      judul: 'Total Pendapatan',
-      nilai: 'Rp 8,5 jt',
-      keterangan: 'Pendapatan tercatat',
-      icon: FiDollarSign,
-      warna: 'bg-fit-red/10 text-fit-red',
     },
   ]
 
@@ -191,19 +305,38 @@ function DashboardAdmin() {
   const renderKonten = () => {
     switch (menuAktif) {
       case 'Kelola Booking Pelanggan':
-        return <KelolaBooking />
+        return (
+          <KelolaBooking
+            booking={booking}
+            setBooking={setBooking}
+          />
+        )
 
       case 'Kelola Jadwal':
-        return <KelolaJadwal />
+        return (
+          <KelolaJadwal
+            jadwal={jadwal}
+            setJadwal={setJadwal}
+          />
+        )
 
       case 'Kelola Cash':
-        return <KelolaCash booking={bookingCash} />
+        return (
+          <KelolaCash
+            booking={bookingCash}
+            daftarPembayaran={daftarPembayaranCash}
+            setDaftarPembayaran={setDaftarPembayaranCash}
+          />
+        )
 
       case 'Kelola Galeri':
         return <KelolaGaleri />
 
       case 'Kelola Informasi':
         return <KelolaInformasi />
+
+      case 'Buku Laporan':
+        return <BukuLaporan />
 
       case 'Dashboard':
         return (
@@ -242,7 +375,7 @@ function DashboardAdmin() {
 
             {/* PESANAN TERBARU */}
             <TabelPesanan
-              pesananTerbaru={pesananTerbaru}
+              pesananTerbaru={booking}
               getStatusStyle={getStatusStyle}
               setMenuAktif={handlePilihMenu}
               onKonfirmasiPesanan={handleKonfirmasiPesanan}
