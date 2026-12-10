@@ -27,6 +27,16 @@ function SideBar({
     { nama: 'Buku Laporan', icon: FiFileText },
   ]
 
+  const handlePilihMenu = (namaMenu) => {
+    setMenuAktif(namaMenu)
+    setSidebarOpen(false)
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    })
+  }
+
   return (
     <>
       {/* OVERLAY */}
@@ -47,9 +57,8 @@ function SideBar({
             : '-translate-x-full opacity-95'
         }`}
       >
-
         {/* HEADER SIDEBAR */}
-        <div className="flex h-[76px] items-center justify-between border-b border-[#292929] px-6">
+        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#292929] px-6">
           <div className="transition-transform duration-500 ease-out">
             <h2 className="text-lg font-extrabold tracking-wide text-white">
               GO WORKOUT
@@ -60,13 +69,17 @@ function SideBar({
             </p>
           </div>
 
+          {/* TOMBOL CLOSE */}
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="gwo-button rounded-lg p-2 text-[#AAAAAA] hover:rotate-90 hover:bg-[#292929] hover:text-white"
+            className="gwo-button group rounded-lg p-2 text-[#AAAAAA] transition-all duration-300 ease-in-out hover:bg-[#292929] hover:text-[#F01E2C] active:bg-[#292929] active:text-[#F01E2C]"
             aria-label="Tutup sidebar"
           >
-            <FiX size={20} />
+            <FiX
+              size={20}
+              className="transition-transform duration-500 ease-in-out group-hover:rotate-90 group-active:rotate-90"
+            />
           </button>
         </div>
 
@@ -84,15 +97,13 @@ function SideBar({
               <button
                 key={item.nama}
                 type="button"
-                onClick={() => {
-                  setMenuAktif(item.nama)
-                  setSidebarOpen(false)
-                }}
+                onClick={() => handlePilihMenu(item.nama)}
                 style={{
                   transitionDelay: sidebarOpen
                     ? `${index * 35}ms`
                     : '0ms',
                 }}
+                aria-current={aktif ? 'page' : undefined}
                 className={`gwo-button group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-left text-xs font-medium ${
                   sidebarOpen
                     ? 'translate-x-0 opacity-100'
@@ -123,7 +134,7 @@ function SideBar({
         </nav>
 
         {/* ADMIN PROFILE / LOGOUT */}
-        <div className="border-t border-[#292929] p-4">
+        <div className="shrink-0 border-t border-[#292929] p-4">
           <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#202020] p-3 transition-all duration-300 hover:bg-[#262626]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-fit-red text-xs font-bold text-white transition-transform duration-300 hover:scale-105">
               A

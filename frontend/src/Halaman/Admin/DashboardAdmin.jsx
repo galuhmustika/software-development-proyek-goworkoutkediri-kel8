@@ -22,6 +22,7 @@ import GrafikPelanggan from '../../components/DashboardAdmin/GrafikPelanggan'
 import KelolaBooking from './KelolaBooking'
 import KelolaJadwal from './KelolaJadwal'
 import KelolaCash from './KelolaCash'
+import KelolaGaleri from './KelolaGaleri'
 
 function DashboardAdmin() {
   const [menuAktif, setMenuAktif] = useState('Dashboard')
@@ -196,6 +197,9 @@ function DashboardAdmin() {
 
       case 'Kelola Cash':
         return <KelolaCash booking={bookingCash} />
+
+      case 'Kelola Galeri':
+        return <KelolaGaleri />
 
       case 'Dashboard':
         return (
