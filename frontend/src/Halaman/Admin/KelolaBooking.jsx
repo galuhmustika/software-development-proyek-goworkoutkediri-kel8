@@ -204,7 +204,7 @@ function KelolaBooking() {
           </h1>
 
           <p className="page-subtitle-enter mt-2 text-sm text-[#888888]">
-            Kelola pesanan, konfirmasi, dan data pelanggan Go Work Out Kediri.
+            Kelola pesanan, konfirmasi, dan data pelanggan Go WorkOut Kediri.
           </p>
         </div>
 

@@ -23,6 +23,7 @@ import KelolaBooking from './KelolaBooking'
 import KelolaJadwal from './KelolaJadwal'
 import KelolaCash from './KelolaCash'
 import KelolaGaleri from './KelolaGaleri'
+import KelolaInformasi from './KelolaInformasi'
 
 function DashboardAdmin() {
   const [menuAktif, setMenuAktif] = useState('Dashboard')
@@ -200,6 +201,9 @@ function DashboardAdmin() {
 
       case 'Kelola Galeri':
         return <KelolaGaleri />
+
+      case 'Kelola Informasi':
+        return <KelolaInformasi />
 
       case 'Dashboard':
         return (

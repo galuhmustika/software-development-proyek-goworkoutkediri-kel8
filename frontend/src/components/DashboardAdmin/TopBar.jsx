@@ -127,7 +127,7 @@ function TopBar({
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg p-2 text-[#BBBBBB] transition-all duration-300 hover:rotate-3 hover:bg-[#252525] hover:text-fit-red active:scale-75"
+            className="group flex h-10 w-10 items-center justify-center rounded-lg p-2 text-[#BBBBBB] transition-colors duration-300 hover:bg-[#252525] hover:text-fit-red active:bg-[#252525] active:text-fit-red"
             aria-label="Buka sidebar"
             aria-hidden={sidebarOpen}
             tabIndex={sidebarOpen ? -1 : 0}
@@ -135,7 +135,7 @@ function TopBar({
           >
             <FiMenu
               size={22}
-              className="transition-transform duration-300 hover:scale-110"
+              className="transition-colors duration-300 group-hover:text-fit-red group-active:text-fit-red"
             />
           </button>
         </div>
@@ -143,11 +143,11 @@ function TopBar({
         {/* PAGE TITLE */}
         <div className="min-w-0 animate-[fadeUp_0.35s_ease-out_both]">
           <p className="truncate text-sm font-semibold text-white">
-            {menuAktif}
+            GO WORKOUT KEDIRI
           </p>
 
           <p className="mt-1 truncate text-[10px] text-[#777777]">
-            Go WorkOut Kediri / Admin
+            Pengelolaan | Admin
           </p>
         </div>
       </div>
