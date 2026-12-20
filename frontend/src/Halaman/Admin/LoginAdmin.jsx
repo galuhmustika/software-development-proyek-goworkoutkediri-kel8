@@ -1,6 +1,8 @@
+
 import { useState } from 'react'
 import DashboardAdmin from './DashboardAdmin'
 
+import api from '../../services/api'
 import FormLogin from '../../components/LoginAdmin/FormLogin'
 import WelcomePanel from '../../components/LoginAdmin/WelcomePanel'
 import TransitionLogin from '../../components/LoginAdmin/TransitionLogin'
@@ -8,19 +10,59 @@ import TransitionLogin from '../../components/LoginAdmin/TransitionLogin'
 function LoginAdmin() {
   const [transisiAktif, setTransisiAktif] = useState(false)
   const [dashboardAktif, setDashboardAktif] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleLogin = () => {
-    if (transisiAktif) return
+  const handleLogin = async ({ username, password }) => {
+    if (loading || transisiAktif) return
 
-    setTransisiAktif(true)
+    setLoading(true)
+    setError('')
 
-    setTimeout(() => {
-      window.history.pushState({}, '', '/admin/dashboard')
-      setDashboardAktif(true)
-    }, 1500)
+    try {
+      const response = await api.post('/login', {
+        username,
+        password,
+      })
+
+      const result = response.data
+
+      if (!result.success || !result.data?.token) {
+        throw new Error(
+          result.message || 'Login gagal. Silakan coba kembali.'
+        )
+      }
+
+      // Simpan token dan identitas admin
+      localStorage.setItem('admin_token', result.data.token)
+      localStorage.setItem('admin_user', JSON.stringify({
+        id_admin: result.data.id_admin,
+        username: result.data.username,
+      }))
+
+      // Jalankan animasi hanya jika login berhasil
+      setTransisiAktif(true)
+
+      setTimeout(() => {
+        window.history.pushState({}, '', '/admin/dashboard')
+        setDashboardAktif(true)
+      }, 1500)
+
+    } catch (err) {
+      if (err.response?.status === 401) {
+        setError('Username atau password salah.')
+      } else if (err.response?.data?.message) {
+        setError(err.response.data.message)
+      } else {
+        setError(
+          'Tidak dapat terhubung ke server. Pastikan backend Laravel sedang berjalan.'
+        )
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
-  // LANGSUNG TAMPILKAN DASHBOARD SETELAH TRANSISI
   if (dashboardAktif) {
     return <DashboardAdmin />
   }
@@ -40,7 +82,8 @@ function LoginAdmin() {
 
         <FormLogin
           onLogin={handleLogin}
-          disabled={transisiAktif}
+          disabled={loading || transisiAktif}
+          error={error}
         />
 
         <WelcomePanel />

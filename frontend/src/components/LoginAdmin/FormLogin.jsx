@@ -1,14 +1,22 @@
+
 import { useState } from 'react'
 import {
   FiEye,
   FiEyeOff,
   FiLock,
-  FiMail,
+  FiUser,
   FiArrowLeft,
 } from 'react-icons/fi'
 
-function FormLogin({ onLogin, disabled }) {
+function FormLogin({ onLogin, disabled, error }) {
   const [showPassword, setShowPassword] = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    onLogin({ username, password })
+  }
 
   return (
     <section className="flex items-center justify-center px-6 py-12 sm:px-12 md:px-10 lg:px-16">
@@ -30,27 +38,29 @@ function FormLogin({ onLogin, disabled }) {
           </p>
         </div>
 
-        <div className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
 
-          {/* EMAIL */}
+          {/* USERNAME */}
           <div>
             <label
-              htmlFor="email"
+              htmlFor="username"
               className="mb-2 block text-xs font-semibold text-[#333333]"
             >
-              Email Admin
+              Username Admin
             </label>
 
             <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-[#F5F5F5] px-4 transition focus-within:border-fit-red">
-              <FiMail
-                className="shrink-0 text-gray-400"
-                size={18}
-              />
+              <FiUser className="shrink-0 text-gray-400" size={18} />
 
               <input
-                id="email"
-                type="email"
-                placeholder="Masukkan email admin"
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Masukkan username admin"
+                autoComplete="username"
+                required
+                disabled={disabled}
                 className="w-full bg-transparent py-3.5 text-sm text-[#1F1F1F] outline-none placeholder:text-gray-400"
               />
             </div>
@@ -66,15 +76,17 @@ function FormLogin({ onLogin, disabled }) {
             </label>
 
             <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-[#F5F5F5] px-4 transition focus-within:border-fit-red">
-              <FiLock
-                className="shrink-0 text-gray-400"
-                size={18}
-              />
+              <FiLock className="shrink-0 text-gray-400" size={18} />
 
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password"
+                autoComplete="current-password"
+                required
+                disabled={disabled}
                 className="w-full bg-transparent py-3.5 text-sm text-[#1F1F1F] outline-none placeholder:text-gray-400"
               />
 
@@ -96,17 +108,23 @@ function FormLogin({ onLogin, disabled }) {
             </div>
           </div>
 
+          {/* ERROR */}
+          {error && (
+            <p className="rounded-lg bg-red-50 px-4 py-3 text-xs text-red-600">
+              {error}
+            </p>
+          )}
+
           {/* LOGIN */}
           <button
-            type="button"
-            onClick={onLogin}
+            type="submit"
             disabled={disabled}
-            className="w-full rounded-xl bg-fit-red py-3.5 text-sm font-semibold text-white shadow-lg shadow-red-900/20 transition duration-300 hover:-translate-y-0.5 hover:bg-red-700 disabled:cursor-wait"
+            className="w-full rounded-xl bg-fit-red py-3.5 text-sm font-semibold text-white shadow-lg shadow-red-900/20 transition duration-300 hover:-translate-y-0.5 hover:bg-red-700 disabled:cursor-wait disabled:opacity-70"
           >
-            LOGIN
+            {disabled ? 'MEMPROSES...' : 'LOGIN'}
           </button>
 
-        </div>
+        </form>
 
         {/* BACK TO HOME */}
         <a
