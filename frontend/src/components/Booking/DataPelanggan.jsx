@@ -609,7 +609,7 @@ function DataPelanggan({ dataBooking, updateData }) {
               </p>
 
               <p className="mt-1 text-sm font-semibold text-white">
-                Menunggu informasi rekening
+                625401026220536
               </p>
             </div>
 
@@ -619,7 +619,7 @@ function DataPelanggan({ dataBooking, updateData }) {
               </p>
 
               <p className="mt-1 text-sm font-semibold text-white">
-                Menunggu informasi rekening
+                Elok Ayu
               </p>
             </div>
 
