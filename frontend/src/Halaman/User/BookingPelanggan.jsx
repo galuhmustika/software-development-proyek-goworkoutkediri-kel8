@@ -1,5 +1,8 @@
+
 import { useState } from 'react'
-import { FiArrowLeft, FiArrowRight, FiCheck } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight } from 'react-icons/fi'
+
+import api from '../../services/api'
 
 import ProgressBooking from '../../components/Booking/ProgressBooking'
 import PilihProgram from '../../components/Booking/PilihProgram'
@@ -12,25 +15,26 @@ function BookingPelanggan() {
 
   // MENYIMPAN SELURUH DATA BOOKING
   const [dataBooking, setDataBooking] = useState({
-  program: '',
-  pelatih: '',
-  tanggal: '',
-  jam: '',
-  nama: '',
-  whatsapp: '',
-  jenisKelamin: '',
-  jumlahPeserta: '1',
-  kondisi: '',
-  tujuan: '',
-  alamat: '',
-  maps: '',
-  latitude: null,
-  longitude: null,
-  metodePembayaran: '',
-  jarakKm: null,
-})
+    program: '',
+    pelatih: '',
+    tanggal: '',
+    jam: '',
+    nama: '',
+    whatsapp: '',
+    jenisKelamin: '',
+    jumlahPeserta: '1',
+    kondisi: '',
+    tujuan: '',
+    alamat: '',
+    maps: '',
+    latitude: null,
+    longitude: null,
+    metodePembayaran: '',
+    jarakKm: null,
+  })
 
   const [pesanError, setPesanError] = useState('')
+  const [loadingKonfirmasi, setLoadingKonfirmasi] = useState(false)
 
   // UPDATE DATA BOOKING
   const updateData = (field, value) => {
@@ -89,8 +93,26 @@ function BookingPelanggan() {
         return false
       }
 
+      if (
+        dataBooking.program === 'group' &&
+        jumlahPeserta < 2
+      ) {
+        setPesanError('Group Home minimal terdiri dari 2 peserta.')
+        return false
+      }
+
       if (!dataBooking.alamat.trim()) {
         setPesanError('Alamat lengkap wajib diisi.')
+        return false
+      }
+
+      if (!dataBooking.jenisKelamin) {
+        setPesanError('Silakan pilih jenis kelamin.')
+        return false
+      }
+
+      if (!dataBooking.metodePembayaran) {
+        setPesanError('Silakan pilih metode pembayaran.')
         return false
       }
     }
@@ -112,11 +134,87 @@ function BookingPelanggan() {
     setTahapAktif((prev) => Math.max(prev - 1, 0))
   }
 
-  // KONFIRMASI BOOKING
-  const handleKonfirmasi = () => {
-    alert(
-      'Data booking sudah siap. Fitur pengiriman booking akan diaktifkan setelah backend terhubung.'
-    )
+  // KONFIRMASI BOOKING KE BACKEND
+  const handleKonfirmasi = async () => {
+    if (loadingKonfirmasi) return
+
+    if (!validasiTahap()) {
+      setTahapAktif(2)
+      return
+    }
+
+    setLoadingKonfirmasi(true)
+    setPesanError('')
+
+    try {
+      // MENYESUAIKAN DATA DENGAN FORMAT API BACKEND
+      const payload = {
+        program: dataBooking.program,
+        pelatih: Number(dataBooking.pelatih),
+        tanggal: dataBooking.tanggal,
+        jam: dataBooking.jam,
+        nama: dataBooking.nama.trim(),
+        whatsapp: dataBooking.whatsapp.trim(),
+        jenisKelamin: dataBooking.jenisKelamin,
+        jumlahPeserta:
+          dataBooking.program === 'personal'
+            ? 1
+            : Number(dataBooking.jumlahPeserta),
+        kondisi: dataBooking.kondisi || '',
+        tujuan: dataBooking.tujuan || '',
+        alamat: dataBooking.alamat.trim(),
+        maps: dataBooking.maps || '',
+        latitude: dataBooking.latitude,
+        longitude: dataBooking.longitude,
+        metodePembayaran: dataBooking.metodePembayaran,
+      }
+
+      const response = await api.post('/booking', payload)
+
+      const result = response.data
+
+      if (result.success === false) {
+        throw new Error(
+          result.message || 'Booking gagal dikirim.'
+        )
+      }
+
+      // AMBIL KODE BOOKING JIKA DISEDIAKAN BACKEND
+      const kodeBooking =
+        result.data?.kode_booking ||
+        result.kode_booking ||
+        result.data?.booking?.kode_booking
+
+      alert(
+        kodeBooking
+          ? `Booking berhasil dikirim!\nKode Booking: ${kodeBooking}\nSilakan tunggu konfirmasi admin.`
+          : 'Booking berhasil dikirim! Silakan tunggu konfirmasi admin.'
+      )
+
+    } catch (error) {
+      console.error('Gagal mengirim booking:', error)
+
+      const pesanValidasi = error.response?.data?.errors
+
+      if (pesanValidasi) {
+        const errorPertama = Object.values(pesanValidasi)[0]
+
+        setPesanError(
+          Array.isArray(errorPertama)
+            ? errorPertama[0]
+            : 'Data booking belum sesuai.'
+        )
+      } else {
+        setPesanError(
+          error.response?.data?.message ||
+          error.message ||
+          'Tidak dapat mengirim booking. Periksa koneksi backend.'
+        )
+      }
+
+    } finally {
+      setLoadingKonfirmasi(false)
+    }
   }
 
   // MENAMPILKAN KOMPONEN SESUAI TAHAP
@@ -209,7 +307,8 @@ function BookingPelanggan() {
                 <button
                   type="button"
                   onClick={handleKembali}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
+                  disabled={loadingKonfirmasi}
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FiArrowLeft />
                   Kembali
@@ -238,9 +337,12 @@ function BookingPelanggan() {
                 <button
                   type="button"
                   onClick={handleKonfirmasi}
-                  className="inline-flex items-center gap-2 rounded-xl bg-fit-red px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+                  disabled={loadingKonfirmasi}
+                  className="inline-flex items-center gap-2 rounded-xl bg-fit-red px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-wait disabled:opacity-70"
                 >
-                  Konfirmasi Booking
+                  {loadingKonfirmasi
+                    ? 'Mengirim Booking...'
+                    : 'Konfirmasi Booking'}
                 </button>
               )}
 
