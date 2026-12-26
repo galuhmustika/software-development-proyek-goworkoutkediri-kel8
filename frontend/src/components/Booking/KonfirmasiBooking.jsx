@@ -1,3 +1,4 @@
+
 import {
   FiUser,
   FiPhone,
@@ -47,6 +48,8 @@ function KonfirmasiBooking({ dataBooking = {} }) {
     tujuan,
     alamat,
     maps,
+    latitude,
+    longitude,
     metodePembayaran,
     jarakKm,
   } = dataBooking
@@ -65,11 +68,11 @@ function KonfirmasiBooking({ dataBooking = {} }) {
         ? 'Group Home'
         : '-'
 
-  // BIAYA PROGRAM
- const biayaProgram =
-  program === 'personal'
-    ? HARGA_PROGRAM.personal
-    : HARGA_PROGRAM.group * jumlah
+  // HARGA PROGRAM PER PESERTA
+  const hargaPerPeserta = HARGA_PROGRAM[program] || 0
+
+  // TOTAL BIAYA PROGRAM
+  const biayaProgram = hargaPerPeserta * jumlah
 
   // VALIDASI JARAK
   const jarakTersedia =
@@ -79,7 +82,8 @@ function KonfirmasiBooking({ dataBooking = {} }) {
     Number.isFinite(Number(jarakKm)) &&
     Number(jarakKm) >= 0
 
-  // BIAYA TRANSPORTASI (SATU KALI UNTUK KELOMPOK)
+  // BIAYA TRANSPORTASI
+  // Dihitung satu kali untuk seluruh kelompok
   const biayaTransportasi = jarakTersedia
     ? HARGA_TRANSPORTASI_PER_KM * Number(jarakKm)
     : null
@@ -187,8 +191,10 @@ function KonfirmasiBooking({ dataBooking = {} }) {
           label="Harga Program"
           value={
             program === 'personal'
-              ? 'Rp25.000 / sesi'
-              : 'Rp25.000 / orang '
+              ? 'Rp30.000 / sesi'
+              : program === 'group'
+                ? 'Rp25.000 / orang'
+                : '-'
           }
         />
       </BagianKonfirmasi>
@@ -241,28 +247,38 @@ function KonfirmasiBooking({ dataBooking = {} }) {
           Lokasi Workout
         </h3>
 
-        <BarisInformasi
-          icon={FiMapPin}
-          label="Alamat Lengkap"
-          value={alamat}
-        />
+        <div className="space-y-5">
+          <BarisInformasi
+            icon={FiMapPin}
+            label="Alamat Lengkap"
+            value={alamat}
+          />
 
-        {maps ? (
-          <a
-            href={maps}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-fit-red transition hover:text-white"
-          >
-            <FiMapPin size={17} />
-            Lihat Lokasi di Google Maps
-            <FiExternalLink size={14} />
-          </a>
-        ) : (
-          <p className="mt-4 text-xs text-gray-soft">
-            Tautan Google Maps belum ditambahkan.
-          </p>
-        )}
+          {maps ? (
+            <a
+              href={maps}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-fit-red transition hover:text-white"
+            >
+              <FiMapPin size={17} />
+              Lihat Lokasi di Google Maps
+              <FiExternalLink size={14} />
+            </a>
+          ) : (
+            <p className="text-xs text-gray-soft">
+              Tautan Google Maps belum ditambahkan.
+            </p>
+          )}
+
+          {latitude != null && longitude != null && (
+            <BarisInformasi
+              icon={FiMapPin}
+              label="Koordinat GPS"
+              value={`${latitude}, ${longitude}`}
+            />
+          )}
+        </div>
       </section>
 
       {/* INFORMASI LATIHAN */}
@@ -308,12 +324,7 @@ function KonfirmasiBooking({ dataBooking = {} }) {
               </p>
 
               <p className="mt-1 text-xs text-gray-soft">
-                {formatRupiah(
-                  program === 'personal'
-                    ? HARGA_PROGRAM.personal
-                    : HARGA_PROGRAM.group
-                )}{' '}
-                × {jumlah} peserta
+                {formatRupiah(hargaPerPeserta)} × {jumlah} peserta
               </p>
             </div>
 

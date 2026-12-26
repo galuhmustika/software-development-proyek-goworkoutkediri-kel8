@@ -10,6 +10,10 @@ import PilihJadwal from '../../components/Booking/PilihJadwal'
 import DataPelanggan from '../../components/Booking/DataPelanggan'
 import KonfirmasiBooking from '../../components/Booking/KonfirmasiBooking'
 
+// MODE SIMULASI JADWAL
+// Harus sama dengan MODE_SIMULASI di PilihJadwal.jsx
+const MODE_SIMULASI_JADWAL = true
+
 function BookingPelanggan() {
   const [tahapAktif, setTahapAktif] = useState(0)
 
@@ -19,6 +23,7 @@ function BookingPelanggan() {
     pelatih: '',
     tanggal: '',
     jam: '',
+    id_jadwal: '',
     nama: '',
     whatsapp: '',
     jenisKelamin: '',
@@ -46,6 +51,73 @@ function BookingPelanggan() {
     setPesanError('')
   }
 
+  // VALIDASI DATA PELANGGAN
+  const validasiDataPelanggan = () => {
+    if (!dataBooking.nama.trim()) {
+      setPesanError('Nama lengkap wajib diisi.')
+      return false
+    }
+
+    if (!dataBooking.whatsapp.trim()) {
+      setPesanError('Nomor WhatsApp wajib diisi.')
+      return false
+    }
+
+    if (!/^[0-9+\-\s()]{8,20}$/.test(dataBooking.whatsapp.trim())) {
+      setPesanError('Format nomor WhatsApp belum valid.')
+      return false
+    }
+
+    if (!dataBooking.jenisKelamin) {
+      setPesanError('Silakan pilih jenis kelamin.')
+      return false
+    }
+
+    const jumlahPeserta = Number(dataBooking.jumlahPeserta)
+
+    if (!Number.isInteger(jumlahPeserta) || jumlahPeserta < 1) {
+      setPesanError('Jumlah peserta minimal 1 orang.')
+      return false
+    }
+
+    if (
+      dataBooking.program === 'group' &&
+      jumlahPeserta < 2
+    ) {
+      setPesanError('Group Home minimal terdiri dari 2 peserta.')
+      return false
+    }
+
+    if (!dataBooking.alamat.trim()) {
+      setPesanError('Alamat lengkap wajib diisi.')
+      return false
+    }
+
+    if (!dataBooking.metodePembayaran) {
+      setPesanError('Silakan pilih metode pembayaran.')
+      return false
+    }
+
+    // LATITUDE DAN LONGITUDE HARUS BERPASANGAN
+    const latitudeAda =
+      dataBooking.latitude !== null &&
+      dataBooking.latitude !== ''
+
+    const longitudeAda =
+      dataBooking.longitude !== null &&
+      dataBooking.longitude !== ''
+
+    if (latitudeAda !== longitudeAda) {
+      setPesanError(
+        'Koordinat lokasi belum lengkap. Silakan pilih lokasi kembali.'
+      )
+      return false
+    }
+
+    setPesanError('')
+    return true
+  }
+
   // VALIDASI SETIAP TAHAP
   const validasiTahap = () => {
     if (tahapAktif === 0) {
@@ -61,60 +133,18 @@ function BookingPelanggan() {
     }
 
     if (tahapAktif === 1) {
-      if (!dataBooking.tanggal || !dataBooking.jam) {
-        setPesanError('Silakan lengkapi tanggal dan jam workout.')
+      if (
+        !dataBooking.tanggal ||
+        !dataBooking.jam ||
+        !dataBooking.id_jadwal
+      ) {
+        setPesanError('Silakan pilih tanggal dan jam yang tersedia.')
         return false
       }
     }
 
     if (tahapAktif === 2) {
-      if (!dataBooking.nama.trim()) {
-        setPesanError('Nama lengkap wajib diisi.')
-        return false
-      }
-
-      if (!dataBooking.whatsapp.trim()) {
-        setPesanError('Nomor WhatsApp wajib diisi.')
-        return false
-      }
-
-      if (!/^[0-9+\-\s()]{8,20}$/.test(dataBooking.whatsapp.trim())) {
-        setPesanError('Format nomor WhatsApp belum valid.')
-        return false
-      }
-
-      const jumlahPeserta = Number(dataBooking.jumlahPeserta)
-
-      if (
-        !Number.isInteger(jumlahPeserta) ||
-        jumlahPeserta < 1
-      ) {
-        setPesanError('Jumlah peserta minimal 1 orang.')
-        return false
-      }
-
-      if (
-        dataBooking.program === 'group' &&
-        jumlahPeserta < 2
-      ) {
-        setPesanError('Group Home minimal terdiri dari 2 peserta.')
-        return false
-      }
-
-      if (!dataBooking.alamat.trim()) {
-        setPesanError('Alamat lengkap wajib diisi.')
-        return false
-      }
-
-      if (!dataBooking.jenisKelamin) {
-        setPesanError('Silakan pilih jenis kelamin.')
-        return false
-      }
-
-      if (!dataBooking.metodePembayaran) {
-        setPesanError('Silakan pilih metode pembayaran.')
-        return false
-      }
+      return validasiDataPelanggan()
     }
 
     setPesanError('')
@@ -134,12 +164,42 @@ function BookingPelanggan() {
     setTahapAktif((prev) => Math.max(prev - 1, 0))
   }
 
-  // KONFIRMASI BOOKING KE BACKEND
+  // KONFIRMASI BOOKING
   const handleKonfirmasi = async () => {
     if (loadingKonfirmasi) return
 
-    if (!validasiTahap()) {
+    // VALIDASI PROGRAM DAN PELATIH
+    if (!dataBooking.program || !dataBooking.pelatih) {
+      setPesanError('Silakan lengkapi pilihan program dan pelatih.')
+      setTahapAktif(0)
+      return
+    }
+
+    // VALIDASI JADWAL
+    if (
+      !dataBooking.tanggal ||
+      !dataBooking.jam ||
+      !dataBooking.id_jadwal
+    ) {
+      setPesanError('Jadwal workout belum lengkap. Silakan pilih kembali.')
+      setTahapAktif(1)
+      return
+    }
+
+    // VALIDASI DATA PELANGGAN
+    if (!validasiDataPelanggan()) {
       setTahapAktif(2)
+      return
+    }
+
+    // CEGAH PENGIRIMAN ID SIMULASI
+    if (
+      MODE_SIMULASI_JADWAL &&
+      String(dataBooking.id_jadwal).startsWith('simulasi-')
+    ) {
+      setPesanError(
+        'Mode simulasi aktif. Data booking belum dikirim ke backend karena jadwal asli belum tersedia.'
+      )
       return
     }
 
@@ -147,30 +207,35 @@ function BookingPelanggan() {
     setPesanError('')
 
     try {
-      // MENYESUAIKAN DATA DENGAN FORMAT API BACKEND
+      // PAYLOAD SESUAI DOKUMENTASI API BACKEND
       const payload = {
         program: dataBooking.program,
         pelatih: Number(dataBooking.pelatih),
+
         tanggal: dataBooking.tanggal,
         jam: dataBooking.jam,
+
         nama: dataBooking.nama.trim(),
         whatsapp: dataBooking.whatsapp.trim(),
         jenisKelamin: dataBooking.jenisKelamin,
+
         jumlahPeserta:
           dataBooking.program === 'personal'
             ? 1
             : Number(dataBooking.jumlahPeserta),
+
         kondisi: dataBooking.kondisi || '',
         tujuan: dataBooking.tujuan || '',
         alamat: dataBooking.alamat.trim(),
         maps: dataBooking.maps || '',
+
         latitude: dataBooking.latitude,
         longitude: dataBooking.longitude,
+
         metodePembayaran: dataBooking.metodePembayaran,
       }
 
       const response = await api.post('/booking', payload)
-
       const result = response.data
 
       if (result.success === false) {
@@ -179,7 +244,6 @@ function BookingPelanggan() {
         )
       }
 
-      // AMBIL KODE BOOKING JIKA DISEDIAKAN BACKEND
       const kodeBooking =
         result.data?.kode_booking ||
         result.kode_booking ||

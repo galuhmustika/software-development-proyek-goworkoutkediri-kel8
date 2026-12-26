@@ -1,23 +1,20 @@
-
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FiCalendar, FiImage, FiPlus } from 'react-icons/fi'
+
+import api from '../../services/api'
 
 import FilterGaleri from '../../components/KelolaGaleri/FilterGaleri'
 import DaftarGaleri from '../../components/KelolaGaleri/DaftarGaleri'
 import ModalGaleri from '../../components/KelolaGaleri/ModalGaleri'
 import ModalHapusGaleri from '../../components/KelolaGaleri/ModalHapusGaleri'
 
-function ambilTanggalHariIni() {
-  const sekarang = new Date()
-  const tahun = sekarang.getFullYear()
-  const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
-  const hari = String(sekarang.getDate()).padStart(2, '0')
+function formatTanggal(tanggal) {
+  if (!tanggal) return ''
 
-  return `${tahun}-${bulan}-${hari}`
+  return String(tanggal).slice(0, 10)
 }
 
 function KelolaGaleri() {
-  // DATA SEMENTARA, BELUM MENGGUNAKAN PENYIMPANAN
   const [galeri, setGaleri] = useState([])
 
   const [pencarian, setPencarian] = useState('')
@@ -31,6 +28,9 @@ function KelolaGaleri() {
   const [modalHapus, setModalHapus] = useState(null)
   const [notifikasi, setNotifikasi] = useState('')
 
+  const [loading, setLoading] = useState(true)
+  const [sedangMenyimpan, setSedangMenyimpan] = useState(false)
+
   // ANIMASI KEMUNCULAN
   const animasiCard = (delay) => ({
     animationDelay: `${delay}ms`,
@@ -38,6 +38,52 @@ function KelolaGaleri() {
 
   const cardAnimation =
     'animate-[fadeUp_0.5s_ease-out_both]'
+
+  // NOTIFIKASI
+  const tampilkanNotifikasi = (pesan) => {
+    setNotifikasi(pesan)
+
+    window.setTimeout(() => {
+      setNotifikasi('')
+    }, 3000)
+  }
+
+  // MENGUBAH DATA BACKEND KE FORMAT FRONTEND
+  const formatDataGaleri = (item) => ({
+    id: item.id_galeri,
+    judul: item.judul || '',
+    caption: item.deskripsi || '',
+    foto: item.url || '',
+    tanggal: formatTanggal(item.tanggal_upload),
+    dibuatPada: item.tanggal_upload || '',
+    diperbaruiPada: item.tanggal_upload || '',
+  })
+
+  // MENGAMBIL DATA GALERI
+  const ambilGaleri = async () => {
+    try {
+      setLoading(true)
+
+      const response = await api.get('/galeri')
+
+      const data = response.data.data || []
+
+      setGaleri(data.map(formatDataGaleri))
+    } catch (error) {
+      console.error('Gagal mengambil galeri:', error)
+
+      tampilkanNotifikasi(
+        error.response?.data?.message ||
+        'Gagal mengambil data galeri.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    ambilGaleri()
+  }, [])
 
   // FILTER DAN PENGURUTAN GALERI
   const galeriTampil = useMemo(() => {
@@ -75,15 +121,6 @@ function KelolaGaleri() {
     })
   }, [galeri, pencarian, tanggal, urutan])
 
-  // NOTIFIKASI
-  const tampilkanNotifikasi = (pesan) => {
-    setNotifikasi(pesan)
-
-    window.setTimeout(() => {
-      setNotifikasi('')
-    }, 3000)
-  }
-
   // BUKA TAMBAH
   const bukaTambah = () => {
     setModeModal('tambah')
@@ -98,44 +135,62 @@ function KelolaGaleri() {
     setModalGaleri(true)
   }
 
-  // SIMPAN FOTO SEMENTARA
-  const simpanGaleri = (data) => {
-    if (modeModal === 'tambah') {
-      const fotoBaru = {
-        id: `galeri-${Date.now()}`,
-        judul: data.judul,
-        caption: data.caption,
-        foto: data.foto,
-        tanggal: ambilTanggalHariIni(),
-        dibuatPada: new Date().toISOString(),
-        diperbaruiPada: new Date().toISOString(),
+  // MENAMBAHKAN DAN MENGEDIT FOTO
+  const simpanGaleri = async (data) => {
+    if (sedangMenyimpan) return
+
+    try {
+      setSedangMenyimpan(true)
+
+      const formData = new FormData()
+
+      formData.append('judul', data.judul)
+      formData.append('deskripsi', data.caption)
+
+      if (data.file) {
+        formData.append('foto', data.file)
       }
 
-      setGaleri((prev) => [fotoBaru, ...prev])
-    } else {
-      setGaleri((prev) =>
-        prev.map((item) =>
-          item.id === galeriAktif.id
-            ? {
-                ...item,
-                judul: data.judul,
-                caption: data.caption,
-                foto: data.foto,
-                diperbaruiPada: new Date().toISOString(),
-              }
-            : item
+      if (modeModal === 'tambah') {
+        await api.post('/admin/galeri', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        })
+
+        tampilkanNotifikasi(
+          'Foto berhasil ditambahkan ke galeri.'
         )
+      } else {
+        await api.post(
+          `/admin/galeri/${galeriAktif.id}`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          }
+        )
+
+        tampilkanNotifikasi(
+          'Foto dan keterangannya berhasil diperbarui.'
+        )
+      }
+
+      setModalGaleri(false)
+      setGaleriAktif(null)
+
+      await ambilGaleri()
+    } catch (error) {
+      console.error('Gagal menyimpan galeri:', error)
+
+      tampilkanNotifikasi(
+        error.response?.data?.message ||
+        'Gagal menyimpan foto galeri.'
       )
+    } finally {
+      setSedangMenyimpan(false)
     }
-
-    setModalGaleri(false)
-    setGaleriAktif(null)
-
-    tampilkanNotifikasi(
-      modeModal === 'tambah'
-        ? 'Foto berhasil ditambahkan ke galeri.'
-        : 'Foto dan keterangannya berhasil diperbarui.'
-    )
   }
 
   // BUKA HAPUS
@@ -143,16 +198,28 @@ function KelolaGaleri() {
     setModalHapus(item)
   }
 
-  // HAPUS FOTO
-  const konfirmasiHapus = () => {
+  // MENGHAPUS FOTO
+  const konfirmasiHapus = async () => {
     if (!modalHapus) return
 
-    setGaleri((prev) =>
-      prev.filter((item) => item.id !== modalHapus.id)
-    )
+    try {
+      await api.delete(`/admin/galeri/${modalHapus.id}`)
 
-    setModalHapus(null)
-    tampilkanNotifikasi('Foto berhasil dihapus dari galeri.')
+      setModalHapus(null)
+
+      tampilkanNotifikasi(
+        'Foto berhasil dihapus dari galeri.'
+      )
+
+      await ambilGaleri()
+    } catch (error) {
+      console.error('Gagal menghapus galeri:', error)
+
+      tampilkanNotifikasi(
+        error.response?.data?.message ||
+        'Gagal menghapus foto galeri.'
+      )
+    }
   }
 
   return (
@@ -245,11 +312,19 @@ function KelolaGaleri() {
           className={cardAnimation}
           style={animasiCard(300)}
         >
-          <DaftarGaleri
-            galeri={galeriTampil}
-            onEdit={bukaEdit}
-            onHapus={bukaHapus}
-          />
+          {loading ? (
+            <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-[#292929] bg-[#171717]/60">
+              <p className="text-xs text-[#888888]">
+                Memuat data galeri...
+              </p>
+            </div>
+          ) : (
+            <DaftarGaleri
+              galeri={galeriTampil}
+              onEdit={bukaEdit}
+              onHapus={bukaHapus}
+            />
+          )}
         </div>
 
       </div>
@@ -260,6 +335,8 @@ function KelolaGaleri() {
           mode={modeModal}
           data={galeriAktif}
           onClose={() => {
+            if (sedangMenyimpan) return
+
             setModalGaleri(false)
             setGaleriAktif(null)
           }}

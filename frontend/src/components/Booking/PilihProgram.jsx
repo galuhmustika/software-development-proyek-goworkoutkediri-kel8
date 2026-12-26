@@ -10,7 +10,6 @@ import {
 import api from "../../services/api";
 
 // DATA PROGRAM
-// Harga dan identitas program mengikuti kesepakatan Go Work Out Kediri.
 const daftarProgram = [
   {
     id: "personal",
@@ -42,8 +41,42 @@ const daftarProgram = [
   },
 ];
 
+// DATA PELATIH CADANGAN
+// Digunakan sementara jika endpoint GET /pelatih belum tersedia.
+const pelatihCadangan = [
+  {
+    id: 1,
+    nama: "Coach Elle",
+    deskripsi: "Founder & Personal Trainer",
+    image: "/images/owner.jpeg",
+  },
+  {
+    id: 2,
+    nama: "Ardian",
+    deskripsi: "Personal Trainer",
+    image: "/images/ardian.jpeg",
+  },
+  {
+    id: 3,
+    nama: "Erika",
+    deskripsi: "Personal Trainer",
+    image: "/images/erika.jpeg",
+  },
+  {
+    id: 4,
+    nama: "Galuh",
+    deskripsi: "Personal Trainer",
+    image: "/images/galuh.jpeg",
+  },
+  {
+    id: 5,
+    nama: "Vena",
+    deskripsi: "Personal Trainer",
+    image: "/images/vena.jpeg",
+  },
+];
+
 // GAMBAR CADANGAN BERDASARKAN ID PELATIH
-// Digunakan jika API belum mengirimkan foto pelatih.
 const gambarPelatih = {
   1: "/images/owner.jpeg",
   2: "/images/ardian.jpeg",
@@ -55,19 +88,21 @@ const gambarPelatih = {
 function PilihProgram({ dataBooking, updateData }) {
   const [daftarPelatih, setDaftarPelatih] = useState([]);
   const [loadingPelatih, setLoadingPelatih] = useState(true);
-  const [errorPelatih, setErrorPelatih] = useState("");
 
   // URL dasar backend, tanpa /api
   const backendUrl = (import.meta.env.VITE_API_URL || "")
     .replace(/\/api\/?$/, "");
 
-  // Mengubah path foto dari backend menjadi URL yang bisa ditampilkan
+  // MENGUBAH PATH FOTO DARI BACKEND
   const getFotoPelatih = (foto, id) => {
     if (!foto) {
       return gambarPelatih[id] || "/images/owner.jpeg";
     }
 
-    if (foto.startsWith("http://") || foto.startsWith("https://")) {
+    if (
+      foto.startsWith("http://") ||
+      foto.startsWith("https://")
+    ) {
       return foto;
     }
 
@@ -85,24 +120,24 @@ function PilihProgram({ dataBooking, updateData }) {
     const fetchPelatih = async () => {
       try {
         setLoadingPelatih(true);
-        setErrorPelatih("");
 
         const response = await api.get("/pelatih");
 
-        // Menyesuaikan beberapa kemungkinan format response API
         const hasil =
           response.data?.data?.data ||
           response.data?.data ||
           response.data?.pelatih ||
           response.data;
 
-        if (!Array.isArray(hasil)) {
-          throw new Error("Format data pelatih dari server tidak sesuai.");
+        if (!Array.isArray(hasil) || hasil.length === 0) {
+          throw new Error("Data pelatih dari server belum tersedia.");
         }
 
         const dataPelatih = hasil.map((item) => {
           const id = Number(
-            item.id_pelatih ?? item.id ?? item.id_trainer
+            item.id_pelatih ??
+            item.id ??
+            item.id_trainer
           );
 
           return {
@@ -134,14 +169,14 @@ function PilihProgram({ dataBooking, updateData }) {
           setDaftarPelatih(dataPelatih);
         }
       } catch (error) {
-        console.error("Gagal mengambil data pelatih:", error);
+        console.warn(
+          "Menggunakan data pelatih sementara:",
+          error.message
+        );
 
+        // API belum tersedia, gunakan data cadangan.
         if (isMounted) {
-          setErrorPelatih(
-            error.response?.data?.message ||
-            error.message ||
-            "Gagal mengambil data pelatih dari server."
-          );
+          setDaftarPelatih(pelatihCadangan);
         }
       } finally {
         if (isMounted) {
@@ -196,14 +231,12 @@ function PilihProgram({ dataBooking, updateData }) {
                     : "border-white/10 bg-black hover:border-fit-red/50"
                 }`}
               >
-                {/* TANDA PILIHAN */}
                 {terpilih && (
                   <div className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-fit-red text-white">
                     <FiCheck size={17} />
                   </div>
                 )}
 
-                {/* ICON */}
                 <div
                   className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl transition-colors ${
                     terpilih
@@ -214,7 +247,6 @@ function PilihProgram({ dataBooking, updateData }) {
                   <Icon size={25} />
                 </div>
 
-                {/* NAMA PROGRAM */}
                 <h3 className="text-lg font-bold">
                   {program.nama}
                 </h3>
@@ -223,7 +255,6 @@ function PilihProgram({ dataBooking, updateData }) {
                   {program.deskripsi}
                 </p>
 
-                {/* HARGA */}
                 <div className="mt-5">
                   <span className="text-xl font-extrabold text-fit-red">
                     {program.harga}
@@ -234,7 +265,6 @@ function PilihProgram({ dataBooking, updateData }) {
                   </span>
                 </div>
 
-                {/* FITUR */}
                 <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
                   {program.fitur.map((fitur) => (
                     <div
@@ -320,102 +350,75 @@ function PilihProgram({ dataBooking, updateData }) {
           </div>
         )}
 
-        {/* ERROR */}
-        {!loadingPelatih && errorPelatih && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-5 text-center">
-            <p className="text-sm text-red-400">
-              {errorPelatih}
-            </p>
+        {/* DATA PELATIH */}
+        {!loadingPelatih && daftarPelatih.length > 0 && (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {daftarPelatih.map((pelatih) => {
+              const terpilih =
+                Number(dataBooking.pelatih) === pelatih.id;
 
-            <p className="mt-2 text-xs text-gray-soft">
-              Pastikan backend aktif dan endpoint GET /pelatih tersedia.
-            </p>
+              return (
+                <button
+                  type="button"
+                  key={pelatih.id}
+                  onClick={() =>
+                    updateData("pelatih", String(pelatih.id))
+                  }
+                  className={`group overflow-hidden rounded-xl border text-left transition-all duration-300 ${
+                    terpilih
+                      ? "border-fit-red bg-fit-red/10"
+                      : "border-white/10 bg-black hover:border-fit-red/50"
+                  }`}
+                >
+                  {/* FOTO PELATIH */}
+                  <div className="relative aspect-[4/5] overflow-hidden bg-white/5">
+                    <img
+                      src={pelatih.image}
+                      alt={`Foto ${pelatih.nama}`}
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          gambarPelatih[pelatih.id] ||
+                          "/images/owner.jpeg";
+                      }}
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+                    {terpilih && (
+                      <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-fit-red text-white">
+                        <FiCheck size={17} />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* INFORMASI PELATIH */}
+                  <div className="p-3 md:p-4">
+                    <h3 className="text-sm font-bold">
+                      {pelatih.nama}
+                    </h3>
+
+                    <p className="mt-1 text-[10px] leading-relaxed text-gray-soft">
+                      {pelatih.deskripsi}
+                    </p>
+
+                    <p
+                      className={`mt-3 text-[10px] font-bold uppercase tracking-wider ${
+                        terpilih
+                          ? "text-fit-red"
+                          : "text-gray-soft group-hover:text-fit-red"
+                      }`}
+                    >
+                      {terpilih
+                        ? "Terpilih"
+                        : "Pilih Pelatih"}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
-
-        {/* DATA PELATIH */}
-        {!loadingPelatih &&
-          !errorPelatih &&
-          daftarPelatih.length > 0 && (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              {daftarPelatih.map((pelatih) => {
-                const terpilih =
-                  Number(dataBooking.pelatih) === pelatih.id;
-
-                return (
-                  <button
-                    type="button"
-                    key={pelatih.id}
-                    onClick={() =>
-                      updateData("pelatih", String(pelatih.id))
-                    }
-                    className={`group overflow-hidden rounded-xl border text-left transition-all duration-300 ${
-                      terpilih
-                        ? "border-fit-red bg-fit-red/10"
-                        : "border-white/10 bg-black hover:border-fit-red/50"
-                    }`}
-                  >
-                    {/* FOTO PELATIH */}
-                    <div className="relative aspect-[4/5] overflow-hidden bg-white/5">
-                      <img
-                        src={pelatih.image}
-                        alt={`Foto ${pelatih.nama}`}
-                        onError={(e) => {
-                          e.currentTarget.src =
-                            gambarPelatih[pelatih.id] ||
-                            "/images/owner.jpeg";
-                        }}
-                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                      />
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-
-                      {/* TANDA PILIHAN */}
-                      {terpilih && (
-                        <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-fit-red text-white">
-                          <FiCheck size={17} />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* INFORMASI PELATIH */}
-                    <div className="p-3 md:p-4">
-                      <h3 className="text-sm font-bold">
-                        {pelatih.nama}
-                      </h3>
-
-                      <p className="mt-1 text-[10px] leading-relaxed text-gray-soft">
-                        {pelatih.deskripsi}
-                      </p>
-
-                      <p
-                        className={`mt-3 text-[10px] font-bold uppercase tracking-wider ${
-                          terpilih
-                            ? "text-fit-red"
-                            : "text-gray-soft group-hover:text-fit-red"
-                        }`}
-                      >
-                        {terpilih
-                          ? "Terpilih"
-                          : "Pilih Pelatih"}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-        {/* JIKA DATA KOSONG */}
-        {!loadingPelatih &&
-          !errorPelatih &&
-          daftarPelatih.length === 0 && (
-            <div className="rounded-xl border border-white/10 bg-black p-6 text-center">
-              <p className="text-sm text-gray-soft">
-                Belum ada data pelatih yang tersedia.
-              </p>
-            </div>
-          )}
 
         {/* PERINGATAN JIKA BELUM LENGKAP */}
         {(!dataBooking.program || !dataBooking.pelatih) && (
