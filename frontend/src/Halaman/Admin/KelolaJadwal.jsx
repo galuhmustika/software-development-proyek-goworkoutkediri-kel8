@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { FiCalendar } from 'react-icons/fi'
 
+import api from '../../services/api'
+
 import StatistikJadwal from '../../components/KelolaJadwal/StatistikJadwal'
 import KalenderJadwal from '../../components/KelolaJadwal/KalenderJadwal'
 import DaftarSesi from '../../components/KelolaJadwal/DaftarSesi'
@@ -11,6 +13,7 @@ import JadwalMendatang from '../../components/KelolaJadwal/JadwalMendatang'
 
 function tanggalHariIni() {
   const sekarang = new Date()
+
   const tahun = sekarang.getFullYear()
   const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
   const hari = String(sekarang.getDate()).padStart(2, '0')
@@ -19,6 +22,8 @@ function tanggalHariIni() {
 }
 
 function formatTanggal(tanggal) {
+  if (!tanggal) return '-'
+
   return new Date(`${tanggal}T00:00:00`).toLocaleDateString(
     'id-ID',
     {
@@ -43,15 +48,67 @@ function waktuBertabrakan(
   jamMulaiB,
   jamSelesaiB
 ) {
-  const mulaiA = waktuKeMenit(jamMulaiA)
-  const selesaiA = waktuKeMenit(jamSelesaiA)
-  const mulaiB = waktuKeMenit(jamMulaiB)
-  const selesaiB = waktuKeMenit(jamSelesaiB)
-
-  return mulaiA < selesaiB && selesaiA > mulaiB
+  return (
+    waktuKeMenit(jamMulaiA) < waktuKeMenit(jamSelesaiB) &&
+    waktuKeMenit(jamSelesaiA) > waktuKeMenit(jamMulaiB)
+  )
 }
 
-function KelolaJadwal({ jadwal, setJadwal }) {
+// NORMALISASI DATA JADWAL
+function normalisasiJadwal(item) {
+  const statusBackend = String(
+    item.status_ketersediaan ?? item.status ?? 'Aktif'
+  )
+
+  const statusLower = statusBackend.toLowerCase()
+
+  let status = 'Aktif'
+
+  if (
+    statusLower.includes('nonaktif') ||
+    statusLower.includes('tidak tersedia') ||
+    statusLower === 'non-aktif'
+  ) {
+    status = 'Nonaktif'
+  } else if (
+    statusLower.includes('aktif') ||
+    statusLower === 'tersedia'
+  ) {
+    status = 'Aktif'
+  } else {
+    status = statusBackend
+  }
+
+  return {
+    id: item.id_jadwal ?? item.id,
+    tanggal: item.tanggal,
+    jamMulai: String(item.jam_mulai ?? item.jamMulai ?? '').slice(0, 5),
+    jamSelesai: String(item.jam_selesai ?? item.jamSelesai ?? '').slice(0, 5),
+    kuota: Number(item.kuota ?? 0),
+    jumlahBooking: Number(item.terpakai ?? item.jumlahBooking ?? 0),
+    sisaKuota: Number(item.sisa_kuota ?? 0),
+    tersedia: item.tersedia,
+    catatan: item.catatan ?? '',
+    status,
+  }
+}
+
+// MENGAMBIL JADWAL DARI BACKEND
+async function ambilJadwalTerbaru() {
+  const response = await api.get('/jadwal')
+
+  const hasil = response.data?.data ?? response.data
+
+  const daftar = Array.isArray(hasil)
+    ? hasil
+    : Array.isArray(hasil?.data)
+      ? hasil.data
+      : []
+
+  return daftar.map(normalisasiJadwal)
+}
+
+function KelolaJadwal({ jadwal = [], setJadwal }) {
   const hariIni = tanggalHariIni()
 
   const [tanggalTerpilih, setTanggalTerpilih] = useState([hariIni])
@@ -66,6 +123,43 @@ function KelolaJadwal({ jadwal, setJadwal }) {
   const [pesan, setPesan] = useState('')
   const [jenisPesan, setJenisPesan] = useState('success')
 
+  const [loadingJadwal, setLoadingJadwal] = useState(true)
+  const [loadingSimpan, setLoadingSimpan] = useState(false)
+  const [loadingHapus, setLoadingHapus] = useState(false)
+
+  const tampilkanPesan = (teks, jenis = 'success') => {
+    setPesan(teks)
+    setJenisPesan(jenis)
+  }
+
+  // MEMUAT DATA JADWAL
+  const muatJadwal = async () => {
+    try {
+      setLoadingJadwal(true)
+
+      const dataTerbaru = await ambilJadwalTerbaru()
+
+      setJadwal(dataTerbaru)
+    } catch (error) {
+      console.error(
+        'Gagal mengambil jadwal:',
+        error.response?.data || error
+      )
+
+      tampilkanPesan(
+        error.response?.data?.message ||
+        'Gagal mengambil data jadwal dari server.',
+        'error'
+      )
+    } finally {
+      setLoadingJadwal(false)
+    }
+  }
+
+  useEffect(() => {
+    muatJadwal()
+  }, [])
+
   useEffect(() => {
     if (!pesan) return
 
@@ -76,11 +170,7 @@ function KelolaJadwal({ jadwal, setJadwal }) {
     return () => clearTimeout(timer)
   }, [pesan])
 
-  const tampilkanPesan = (teks, jenis = 'success') => {
-    setPesan(teks)
-    setJenisPesan(jenis)
-  }
-
+  // PILIH TANGGAL
   const toggleTanggal = (tanggal) => {
     const sudahDipilih = tanggalTerpilih.includes(tanggal)
 
@@ -120,6 +210,7 @@ function KelolaJadwal({ jadwal, setJadwal }) {
     setTanggalAktif('')
   }
 
+  // BUKA MODAL
   const bukaTambahSesi = () => {
     if (tanggalTerpilih.length === 0) {
       tampilkanPesan(
@@ -144,217 +235,290 @@ function KelolaJadwal({ jadwal, setJadwal }) {
   }
 
   const tutupModalSesi = () => {
+    if (loadingSimpan) return
+
     setModalSesiOpen(false)
     setSesiEdit(null)
   }
 
   const tutupModalHapus = () => {
+    if (loadingHapus) return
+
     setModalHapusOpen(false)
     setSesiHapus(null)
   }
 
-  const handleSimpanSesi = (dataBaru) => {
-    // MODE EDIT
-    if (sesiEdit) {
-      const kuota = Number(dataBaru.kuota)
-      const jumlahBooking = Number(
-        sesiEdit.jumlahBooking || 0
+  // CEK BENTROK
+  const cekBentrok = (
+    tanggal,
+    jamMulai,
+    jamSelesai,
+    idDikecualikan = null
+  ) => {
+    return jadwal.find((item) => {
+      if (String(item.id) === String(idDikecualikan)) {
+        return false
+      }
+
+      if (item.tanggal !== tanggal) return false
+      if (item.status !== 'Aktif') return false
+
+      return waktuBertabrakan(
+        jamMulai,
+        jamSelesai,
+        item.jamMulai,
+        item.jamSelesai
       )
-
-      if (
-        !Number.isInteger(kuota) ||
-        kuota < 1 ||
-        kuota < jumlahBooking
-      ) {
-        tampilkanPesan(
-          'Kuota tidak valid atau lebih kecil dari jumlah booking yang sudah ada.',
-          'error'
-        )
-        return
-      }
-
-      if (
-        waktuKeMenit(dataBaru.jamSelesai) <=
-        waktuKeMenit(dataBaru.jamMulai)
-      ) {
-        tampilkanPesan(
-          'Jam selesai harus lebih besar dari jam mulai.',
-          'error'
-        )
-        return
-      }
-
-      const bentrok = jadwal.some((item) => {
-        if (item.id === sesiEdit.id) return false
-        if (item.tanggal !== sesiEdit.tanggal) return false
-        if (dataBaru.status !== 'Aktif') return false
-        if (item.status !== 'Aktif') return false
-
-        return waktuBertabrakan(
-          dataBaru.jamMulai,
-          dataBaru.jamSelesai,
-          item.jamMulai,
-          item.jamSelesai
-        )
-      })
-
-      if (bentrok) {
-        tampilkanPesan(
-          'Gagal memperbarui sesi karena jam bertabrakan dengan sesi aktif lainnya.',
-          'error'
-        )
-        return
-      }
-
-      setJadwal((sebelumnya) =>
-        sebelumnya.map((item) =>
-          item.id === sesiEdit.id
-            ? {
-                ...item,
-                jamMulai: dataBaru.jamMulai,
-                jamSelesai: dataBaru.jamSelesai,
-                kuota,
-                catatan: dataBaru.catatan || '',
-                status: dataBaru.status,
-                tanggal: sesiEdit.tanggal,
-              }
-            : item
-        )
-      )
-
-      pilihTanggalAktif(sesiEdit.tanggal)
-      tutupModalSesi()
-      tampilkanPesan('Sesi berhasil diperbarui.')
-
-      return
-    }
-
-    // MODE TAMBAH
-    const daftarSesiBaru = Array.isArray(
-      dataBaru.sesiPerTanggal
-    )
-      ? dataBaru.sesiPerTanggal
-      : []
-
-    if (daftarSesiBaru.length === 0) {
-      tampilkanPesan(
-        'Tidak ada sesi yang dapat disimpan.',
-        'error'
-      )
-      return
-    }
-
-    const tanggalBaru = daftarSesiBaru.map(
-      (item) => item.tanggal
-    )
-
-    if (new Set(tanggalBaru).size !== tanggalBaru.length) {
-      tampilkanPesan(
-        'Terdapat tanggal yang dipilih lebih dari satu kali.',
-        'error'
-      )
-      return
-    }
-
-    for (const sesi of daftarSesiBaru) {
-      const kuota = Number(sesi.kuota)
-
-      if (
-        !sesi.tanggal ||
-        !sesi.jamMulai ||
-        !sesi.jamSelesai ||
-        waktuKeMenit(sesi.jamSelesai) <=
-          waktuKeMenit(sesi.jamMulai)
-      ) {
-        tampilkanPesan(
-          `Rentang jam tidak valid pada ${formatTanggal(sesi.tanggal)}.`,
-          'error'
-        )
-        return
-      }
-
-      if (!Number.isInteger(kuota) || kuota < 1) {
-        tampilkanPesan(
-          `Kuota tidak valid pada ${formatTanggal(sesi.tanggal)}.`,
-          'error'
-        )
-        return
-      }
-    }
-
-    for (const sesi of daftarSesiBaru) {
-      if (sesi.status !== 'Aktif') continue
-
-      const sesiLama = jadwal.find((item) => {
-        if (item.tanggal !== sesi.tanggal) return false
-        if (item.status !== 'Aktif') return false
-
-        return waktuBertabrakan(
-          sesi.jamMulai,
-          sesi.jamSelesai,
-          item.jamMulai,
-          item.jamSelesai
-        )
-      })
-
-      if (sesiLama) {
-        tampilkanPesan(
-          `Jam ${sesi.jamMulai}–${sesi.jamSelesai} bertabrakan dengan sesi ${sesiLama.jamMulai}–${sesiLama.jamSelesai} pada ${formatTanggal(sesi.tanggal)}.`,
-          'error'
-        )
-        return
-      }
-    }
-
-    const waktuDibuat = new Date().toISOString()
-
-    const sesiDenganId = daftarSesiBaru.map(
-      (sesi, index) => ({
-        id: `${Date.now()}-${index}-${Math.random()
-          .toString(36)
-          .slice(2, 7)}`,
-        tanggal: sesi.tanggal,
-        jamMulai: sesi.jamMulai,
-        jamSelesai: sesi.jamSelesai,
-        kuota: Number(sesi.kuota),
-        jumlahBooking: 0,
-        catatan: sesi.catatan || '',
-        status: sesi.status || 'Aktif',
-        dibuatPada: waktuDibuat,
-      })
-    )
-
-    setJadwal((sebelumnya) => [
-      ...sebelumnya,
-      ...sesiDenganId,
-    ])
-
-    const tanggalTersimpan = [
-      ...new Set(
-        sesiDenganId.map((item) => item.tanggal)
-      ),
-    ].sort()
-
-    setTanggalTerpilih((sebelumnya) =>
-      [
-        ...new Set([
-          ...sebelumnya,
-          ...tanggalTersimpan,
-        ]),
-      ].sort()
-    )
-
-    setTanggalAktif(tanggalTersimpan[0] || '')
-
-    tutupModalSesi()
-
-    tampilkanPesan(
-      `Berhasil membuat ${sesiDenganId.length} sesi dari ${tanggalTersimpan.length} tanggal.`
-    )
+    })
   }
 
-  const handleHapusSesi = () => {
-    if (!sesiHapus) return
+  // SIMPAN / EDIT SESI
+  const handleSimpanSesi = async (dataBaru) => {
+    if (loadingSimpan) return
+
+    try {
+      setLoadingSimpan(true)
+
+      // MODE EDIT
+      if (sesiEdit) {
+        const kuota = Number(dataBaru.kuota)
+        const jumlahBooking = Number(sesiEdit.jumlahBooking || 0)
+
+        if (
+          !Number.isInteger(kuota) ||
+          kuota < 1 ||
+          kuota < jumlahBooking
+        ) {
+          tampilkanPesan(
+            'Kuota tidak valid atau lebih kecil dari jumlah booking yang sudah ada.',
+            'error'
+          )
+          return
+        }
+
+        if (
+          waktuKeMenit(dataBaru.jamSelesai) <=
+          waktuKeMenit(dataBaru.jamMulai)
+        ) {
+          tampilkanPesan(
+            'Jam selesai harus lebih besar dari jam mulai.',
+            'error'
+          )
+          return
+        }
+
+        if (dataBaru.status === 'Aktif') {
+          const bentrok = cekBentrok(
+            sesiEdit.tanggal,
+            dataBaru.jamMulai,
+            dataBaru.jamSelesai,
+            sesiEdit.id
+          )
+
+          if (bentrok) {
+            tampilkanPesan(
+              'Jam sesi bertabrakan dengan sesi aktif lain pada tanggal ini.',
+              'error'
+            )
+            return
+          }
+        }
+
+        await api.put(
+          `/admin/jadwal/${sesiEdit.id}`,
+          {
+            tanggal: sesiEdit.tanggal,
+            jam_mulai: dataBaru.jamMulai,
+            jam_selesai: dataBaru.jamSelesai,
+            status_ketersediaan: dataBaru.status,
+            kuota,
+          }
+        )
+
+        const dataTerbaru = await ambilJadwalTerbaru()
+        setJadwal(dataTerbaru)
+
+        setTanggalAktif(sesiEdit.tanggal)
+        setTanggalTerpilih((sebelumnya) =>
+          sebelumnya.includes(sesiEdit.tanggal)
+            ? sebelumnya
+            : [...sebelumnya, sesiEdit.tanggal].sort()
+        )
+
+        setModalSesiOpen(false)
+        setSesiEdit(null)
+
+        tampilkanPesan('Sesi berhasil diperbarui.')
+        return
+      }
+
+      // MODE TAMBAH
+      const daftarSesiBaru = Array.isArray(dataBaru.sesiPerTanggal)
+        ? dataBaru.sesiPerTanggal
+        : []
+
+      if (daftarSesiBaru.length === 0) {
+        tampilkanPesan(
+          'Tidak ada sesi yang dapat disimpan.',
+          'error'
+        )
+        return
+      }
+
+      const tanggalBaru = daftarSesiBaru.map(
+        (item) => item.tanggal
+      )
+
+      if (new Set(tanggalBaru).size !== tanggalBaru.length) {
+        tampilkanPesan(
+          'Terdapat tanggal yang dipilih lebih dari satu kali.',
+          'error'
+        )
+        return
+      }
+
+      // VALIDASI SETIAP SESI
+      for (const sesi of daftarSesiBaru) {
+        const kuota = Number(sesi.kuota)
+
+        if (
+          !sesi.tanggal ||
+          !sesi.jamMulai ||
+          !sesi.jamSelesai ||
+          waktuKeMenit(sesi.jamSelesai) <=
+            waktuKeMenit(sesi.jamMulai)
+        ) {
+          tampilkanPesan(
+            `Rentang jam tidak valid pada ${formatTanggal(sesi.tanggal)}.`,
+            'error'
+          )
+          return
+        }
+
+        if (!Number.isInteger(kuota) || kuota < 1) {
+          tampilkanPesan(
+            `Kuota tidak valid pada ${formatTanggal(sesi.tanggal)}.`,
+            'error'
+          )
+          return
+        }
+
+        if (sesi.status === 'Aktif') {
+          const bentrok = cekBentrok(
+            sesi.tanggal,
+            sesi.jamMulai,
+            sesi.jamSelesai
+          )
+
+          if (bentrok) {
+            tampilkanPesan(
+              `Jam ${sesi.jamMulai}–${sesi.jamSelesai} bertabrakan dengan sesi ${bentrok.jamMulai}–${bentrok.jamSelesai} pada ${formatTanggal(sesi.tanggal)}.`,
+              'error'
+            )
+            return
+          }
+        }
+      }
+
+      // CEK BENTROK ANTAR SESI BARU
+      for (let i = 0; i < daftarSesiBaru.length; i += 1) {
+        const sesiA = daftarSesiBaru[i]
+
+        if (sesiA.status !== 'Aktif') continue
+
+        for (let j = i + 1; j < daftarSesiBaru.length; j += 1) {
+          const sesiB = daftarSesiBaru[j]
+
+          if (sesiB.status !== 'Aktif') continue
+          if (sesiA.tanggal !== sesiB.tanggal) continue
+
+          if (
+            waktuBertabrakan(
+              sesiA.jamMulai,
+              sesiA.jamSelesai,
+              sesiB.jamMulai,
+              sesiB.jamSelesai
+            )
+          ) {
+            tampilkanPesan(
+              `Terdapat dua sesi aktif yang bertabrakan pada ${formatTanggal(sesiA.tanggal)}.`,
+              'error'
+            )
+            return
+          }
+        }
+      }
+
+      // POST SATU PER SATU
+      let jumlahBerhasil = 0
+
+      for (const sesi of daftarSesiBaru) {
+        await api.post('/admin/jadwal', {
+          tanggal: sesi.tanggal,
+          jam_mulai: sesi.jamMulai,
+          jam_selesai: sesi.jamSelesai,
+          status_ketersediaan: sesi.status || 'Aktif',
+          kuota: Number(sesi.kuota),
+        })
+
+        jumlahBerhasil += 1
+      }
+
+      const dataTerbaru = await ambilJadwalTerbaru()
+      setJadwal(dataTerbaru)
+
+      const tanggalTersimpan = [
+        ...new Set(
+          daftarSesiBaru.map((item) => item.tanggal)
+        ),
+      ].sort()
+
+      setTanggalTerpilih((sebelumnya) =>
+        [
+          ...new Set([
+            ...sebelumnya,
+            ...tanggalTersimpan,
+          ]),
+        ].sort()
+      )
+
+      setTanggalAktif(tanggalTersimpan[0] || '')
+
+      setModalSesiOpen(false)
+      setSesiEdit(null)
+
+      tampilkanPesan(
+        `Berhasil membuat ${jumlahBerhasil} sesi.`
+      )
+    } catch (error) {
+      console.error(
+        'Gagal menyimpan jadwal:',
+        error.response?.data || error
+      )
+
+      try {
+        const dataTerbaru = await ambilJadwalTerbaru()
+        setJadwal(dataTerbaru)
+      } catch (errorRefresh) {
+        console.error(
+          'Gagal memuat ulang jadwal:',
+          errorRefresh
+        )
+      }
+
+      tampilkanPesan(
+        error.response?.data?.message ||
+        'Gagal menyimpan jadwal. Periksa kembali data dan koneksi backend.',
+        'error'
+      )
+    } finally {
+      setLoadingSimpan(false)
+    }
+  }
+
+  // HAPUS SESI
+  const handleHapusSesi = async () => {
+    if (!sesiHapus || loadingHapus) return
 
     if (Number(sesiHapus.jumlahBooking || 0) > 0) {
       tampilkanPesan(
@@ -364,14 +528,34 @@ function KelolaJadwal({ jadwal, setJadwal }) {
       return
     }
 
-    setJadwal((sebelumnya) =>
-      sebelumnya.filter(
-        (item) => item.id !== sesiHapus.id
-      )
-    )
+    try {
+      setLoadingHapus(true)
 
-    tutupModalHapus()
-    tampilkanPesan('Sesi berhasil dihapus.')
+      await api.delete(
+        `/admin/jadwal/${sesiHapus.id}`
+      )
+
+      const dataTerbaru = await ambilJadwalTerbaru()
+      setJadwal(dataTerbaru)
+
+      setModalHapusOpen(false)
+      setSesiHapus(null)
+
+      tampilkanPesan('Sesi berhasil dihapus.')
+    } catch (error) {
+      console.error(
+        'Gagal menghapus jadwal:',
+        error.response?.data || error
+      )
+
+      tampilkanPesan(
+        error.response?.data?.message ||
+        'Gagal menghapus sesi. Silakan coba lagi.',
+        'error'
+      )
+    } finally {
+      setLoadingHapus(false)
+    }
   }
 
   const tanggalSekarang = new Date().toLocaleDateString(
@@ -382,13 +566,6 @@ function KelolaJadwal({ jadwal, setJadwal }) {
       year: 'numeric',
     }
   )
-
-  const animasiCard = (delay) => ({
-    animationDelay: `${delay}ms`,
-  })
-
-  const cardAnimation =
-    'animate-[fadeUp_0.5s_ease-out_both]'
 
   return (
     <div className="min-h-screen min-w-0 text-[#F5F5F5]">
@@ -503,22 +680,22 @@ function KelolaJadwal({ jadwal, setJadwal }) {
         </div>
       </div>
 
-      {/* STATISTIK JADWAL */}
-      <div
-        className={cardAnimation}
-        style={animasiCard(100)}
-      >
+      {/* LOADING */}
+      {loadingJadwal && (
+        <div className="mb-5 rounded-xl border border-white/10 bg-[#1A1A1A] px-4 py-3 text-xs text-[#AAAAAA]">
+          Memuat data jadwal dari server...
+        </div>
+      )}
+
+      {/* STATISTIK */}
+      <div className="animate-[fadeUp_0.5s_ease-out_both]">
         <StatistikJadwal jadwal={jadwal} />
       </div>
 
       {/* KONTEN UTAMA */}
       <div className="mt-6 grid min-w-0 grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-[1fr_1.15fr]">
 
-        {/* KALENDER */}
-        <div
-          className={cardAnimation}
-          style={animasiCard(200)}
-        >
+        <div className="animate-[fadeUp_0.5s_ease-out_both]">
           <KalenderJadwal
             jadwal={jadwal}
             tanggalAktif={tanggalAktif}
@@ -529,12 +706,8 @@ function KelolaJadwal({ jadwal, setJadwal }) {
           />
         </div>
 
-        {/* DAFTAR DAN JADWAL MENDATANG */}
         <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
-          <div
-            className={cardAnimation}
-            style={animasiCard(300)}
-          >
+          <div className="animate-[fadeUp_0.5s_ease-out_both]">
             <DaftarSesi
               jadwal={jadwal}
               tanggalAktif={tanggalAktif}
@@ -546,16 +719,13 @@ function KelolaJadwal({ jadwal, setJadwal }) {
             />
           </div>
 
-          <div
-            className={cardAnimation}
-            style={animasiCard(400)}
-          >
+          <div className="animate-[fadeUp_0.5s_ease-out_both]">
             <JadwalMendatang jadwal={jadwal} />
           </div>
         </div>
       </div>
 
-      {/* MODAL TAMBAH / EDIT */}
+      {/* MODAL SESI */}
       <ModalSesi
         isOpen={modalSesiOpen}
         onClose={tutupModalSesi}

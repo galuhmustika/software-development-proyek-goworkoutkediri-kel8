@@ -56,7 +56,7 @@ const normalisasiBooking = (item) => {
   const namaProgram =
     item.program?.nama_program ??
     item.nama_program ??
-    (typeof item.program === 'string' ? item.program : '-') 
+    (typeof item.program === 'string' ? item.program : '-')
 
   const namaPelatih =
     item.pelatih?.nama_pelatih ??
@@ -75,14 +75,14 @@ const normalisasiBooking = (item) => {
     item.jadwal?.jam ??
     item.jam
 
-  let jadwal = '-'
+  let jadwalText = '-'
 
   if (tanggal && jam) {
-    jadwal = `${tanggal} · ${jam}`
+    jadwalText = `${tanggal} · ${jam}`
   } else if (tanggal) {
-    jadwal = tanggal
+    jadwalText = tanggal
   } else if (typeof item.jadwal === 'string') {
-    jadwal = item.jadwal
+    jadwalText = item.jadwal
   }
 
   return {
@@ -115,10 +115,8 @@ const normalisasiBooking = (item) => {
       '-',
 
     program: namaProgram,
-
     pelatih: namaPelatih,
-
-    jadwal,
+    jadwal: jadwalText,
 
     totalBiaya:
       item.total_biaya ??
@@ -152,15 +150,15 @@ function DashboardAdmin() {
   // DATA JADWAL
   const [jadwal, setJadwal] = useState([])
 
-  // DATA BOOKING UTAMA
+  // DATA BOOKING
   const [booking, setBooking] = useState([])
   const [loadingBooking, setLoadingBooking] = useState(true)
   const [errorBooking, setErrorBooking] = useState('')
 
-  // RIWAYAT PEMBAYARAN CASH
+  // PEMBAYARAN CASH
   const [daftarPembayaranCash, setDaftarPembayaranCash] = useState({})
 
-  // LOADING KONFIRMASI PESANAN
+  // LOADING KONFIRMASI
   const [loadingKonfirmasi, setLoadingKonfirmasi] = useState(false)
 
   // MENGAMBIL DATA DASHBOARD
@@ -171,12 +169,10 @@ function DashboardAdmin() {
         setErrorDashboard('')
 
         const response = await api.get('/admin/dashboard')
-
         const hasil = response.data?.data ?? response.data
 
         setDataDashboard(hasil)
 
-        // BOOKING TERBARU DARI DASHBOARD
         const daftarBooking = ambilArrayData(
           hasil?.booking_terbaru
         )
@@ -185,7 +181,10 @@ function DashboardAdmin() {
           daftarBooking.map(normalisasiBooking)
         )
       } catch (error) {
-        console.error('Gagal mengambil data dashboard:', error)
+        console.error(
+          'Gagal mengambil data dashboard:',
+          error.response?.data || error
+        )
 
         setErrorDashboard(
           error.response?.data?.message ||
@@ -199,7 +198,7 @@ function DashboardAdmin() {
     ambilDataDashboard()
   }, [])
 
-  // MENGAMBIL SELURUH DATA BOOKING
+  // MENGAMBIL SELURUH BOOKING
   useEffect(() => {
     const ambilDataBooking = async () => {
       try {
@@ -207,16 +206,18 @@ function DashboardAdmin() {
         setErrorBooking('')
 
         const response = await api.get('/admin/booking')
-
         const hasil = response.data?.data ?? response.data
 
         const daftarBooking = ambilArrayData(hasil)
 
-        const bookingNormal = daftarBooking.map(normalisasiBooking)
-
-        setBooking(bookingNormal)
+        setBooking(
+          daftarBooking.map(normalisasiBooking)
+        )
       } catch (error) {
-        console.error('Gagal mengambil daftar booking:', error)
+        console.error(
+          'Gagal mengambil daftar booking:',
+          error.response?.data || error
+        )
 
         setErrorBooking(
           error.response?.data?.message ||
@@ -254,7 +255,7 @@ function DashboardAdmin() {
     })
   }
 
-  // KONFIRMASI PESANAN DARI DASHBOARD
+  // KONFIRMASI BOOKING
   const handleKonfirmasiPesanan = async (idPesanan) => {
     if (loadingKonfirmasi) return
 
@@ -279,38 +280,38 @@ function DashboardAdmin() {
         }
       )
 
-      // PERBARUI DATA BOOKING UTAMA
-      setBooking((dataSebelumnya) =>
-        dataSebelumnya.map((item) =>
+      setBooking((sebelumnya) =>
+        sebelumnya.map((item) =>
           item.id === pesanan.id
             ? { ...item, status: 'Dikonfirmasi' }
             : item
         )
       )
 
-      // PERBARUI PESANAN TERBARU
-      setPesananTerbaru((dataSebelumnya) =>
-        dataSebelumnya.map((item) =>
+      setPesananTerbaru((sebelumnya) =>
+        sebelumnya.map((item) =>
           item.id === pesanan.id
             ? { ...item, status: 'Dikonfirmasi' }
             : item
         )
       )
 
-      // PERBARUI JUMLAH BOOKING MENUNGGU
-      setDataDashboard((dataSebelumnya) =>
-        dataSebelumnya
+      setDataDashboard((sebelumnya) =>
+        sebelumnya
           ? {
-              ...dataSebelumnya,
+              ...sebelumnya,
               booking_menunggu: Math.max(
                 0,
-                Number(dataSebelumnya.booking_menunggu || 0) - 1
+                Number(sebelumnya.booking_menunggu || 0) - 1
               ),
             }
-          : dataSebelumnya
+          : sebelumnya
       )
     } catch (error) {
-      console.error('Gagal mengonfirmasi booking:', error)
+      console.error(
+        'Gagal mengonfirmasi booking:',
+        error.response?.data || error
+      )
 
       alert(
         error.response?.data?.message ||
@@ -329,7 +330,7 @@ function DashboardAdmin() {
 
   const hariIni = `${tahun}-${bulan}-${hari}`
 
-  // FORMAT RUPIAH SINGKAT
+  // FORMAT RUPIAH
   const formatRupiahSingkat = (nilai) => {
     const jumlah = Number(nilai) || 0
 
@@ -366,7 +367,7 @@ function DashboardAdmin() {
     dataDashboard?.total_booking || 0
   )
 
-  // PROGRAM TERBANYAK DARI BOOKING TERBARU
+  // PROGRAM TERBANYAK
   const jumlahProgram = pesananTerbaru.reduce((hasil, item) => {
     const namaProgram = item.program || 'Tidak diketahui'
 
@@ -380,7 +381,7 @@ function DashboardAdmin() {
   const programTerbanyak = Object.entries(jumlahProgram)
     .sort((a, b) => b[1] - a[1])[0]
 
-  // DATA RINGKASAN
+  // RINGKASAN
   const ringkasan = [
     {
       judul: 'Total Pendapatan',
@@ -405,9 +406,7 @@ function DashboardAdmin() {
     },
     {
       judul: 'Program Terbanyak',
-      nilai: programTerbanyak
-        ? programTerbanyak[0]
-        : '-',
+      nilai: programTerbanyak ? programTerbanyak[0] : '-',
       keterangan: programTerbanyak
         ? `${programTerbanyak[1]} booking terbaru`
         : 'Belum ada data booking',
@@ -494,7 +493,6 @@ function DashboardAdmin() {
       case 'Dashboard':
         return (
           <>
-            {/* JUDUL HALAMAN */}
             <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="page-title-enter text-2xl font-bold text-white transition-colors duration-300 hover:text-[#F01E2C] sm:text-3xl">
@@ -517,24 +515,20 @@ function DashboardAdmin() {
               </div>
             </div>
 
-            {/* LOADING */}
             {loadingDashboard && (
               <div className="mb-5 rounded-xl border border-[#292929] bg-[#171717] p-4 text-sm text-[#B8B8B8]">
                 Memuat data dashboard...
               </div>
             )}
 
-            {/* ERROR */}
             {errorDashboard && (
               <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-400">
                 {errorDashboard}
               </div>
             )}
 
-            {/* RINGKASAN */}
             <RingkasanCard ringkasan={ringkasan} />
 
-            {/* GRAFIK */}
             <div className="my-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
               <GrafikPendapatan
                 totalPendapatan={dataDashboard?.total_pendapatan ?? 0}
@@ -546,7 +540,6 @@ function DashboardAdmin() {
               />
             </div>
 
-            {/* PESANAN TERBARU */}
             <TabelPesanan
               pesananTerbaru={pesananTerbaru}
               getStatusStyle={getStatusStyle}
@@ -554,7 +547,6 @@ function DashboardAdmin() {
               onKonfirmasiPesanan={handleKonfirmasiPesanan}
             />
 
-            {/* AKTIVITAS */}
             <InfoAktivitas
               bookingMenunggu={dataDashboard?.booking_menunggu ?? 0}
             />
@@ -589,7 +581,6 @@ function DashboardAdmin() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#0D0D0D] font-[Poppins] text-white">
 
-      {/* SIDEBAR */}
       <SideBar
         menuAktif={menuAktif}
         setMenuAktif={handlePilihMenu}
@@ -597,13 +588,11 @@ function DashboardAdmin() {
         setSidebarOpen={setSidebarOpen}
       />
 
-      {/* AREA UTAMA */}
       <div
         className={`min-h-screen min-w-0 transition-[padding] duration-300 ease-in-out ${
           sidebarOpen ? 'lg:pl-[270px]' : 'lg:pl-0'
         }`}
       >
-        {/* TOPBAR */}
         <TopBar
           menuAktif={menuAktif}
           sidebarOpen={sidebarOpen}
@@ -611,7 +600,6 @@ function DashboardAdmin() {
           setMenuAktif={handlePilihMenu}
         />
 
-        {/* KONTEN */}
         <div
           key={menuAktif}
           className="mx-auto min-h-[70vh] w-full max-w-[1600px] animate-[fadeUp_0.35s_ease-out_both] px-4 py-7 sm:px-7 lg:px-9 lg:py-9"
@@ -619,7 +607,6 @@ function DashboardAdmin() {
           {renderKonten()}
         </div>
 
-        {/* FOOTER */}
         <footer className="border-t border-[#292929] px-5 py-5 text-center">
           <p className="text-[10px] text-[#666666]">
             © {new Date().getFullYear()} Go Work Out Kediri. Admin Dashboard.
