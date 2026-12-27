@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FiCalendar } from 'react-icons/fi'
 
 import StatistikCash from '../../components/KelolaCash/StatistikCash'
@@ -28,16 +28,6 @@ function ambilNominal(nilai) {
   return 0
 }
 
-// MENGAMBIL ID BOOKING
-function ambilIdBooking(item, index = 0) {
-  return String(
-    item.idBooking ||
-    item.nomorBooking ||
-    item.id ||
-    `booking-${index}`
-  )
-}
-
 function KelolaCash({
   booking = [],
   daftarPembayaran = {},
@@ -45,13 +35,16 @@ function KelolaCash({
 }) {
   const [pencarian, setPencarian] = useState('')
   const [status, setStatus] = useState('Semua')
+
   const [transaksiAktif, setTransaksiAktif] = useState(null)
   const [modalInput, setModalInput] = useState(false)
+
   const [notifikasi, setNotifikasi] = useState('')
 
+  // DATA BOOKING DARI DASHBOARD ADMIN
   const dataBooking = Array.isArray(booking) ? booking : []
 
-  // ANIMASI KEMUNCULAN
+  // ANIMASI
   const animasiCard = (delay) => ({
     animationDelay: `${delay}ms`,
   })
@@ -59,32 +52,81 @@ function KelolaCash({
   const cardAnimation =
     'animate-[fadeUp_0.5s_ease-out_both]'
 
+  // NOTIFIKASI
+  const tampilkanPesan = (pesan) => {
+    setNotifikasi(pesan)
+
+    setTimeout(() => {
+      setNotifikasi('')
+    }, 3000)
+  }
+
   // FILTER BOOKING CASH
   const bookingCash = useMemo(() => {
     return dataBooking
       .filter((item) => {
         const metode = String(
           item.metodePembayaran ||
-          item.metodeBayar ||
-          item.pembayaran ||
+          item.metode_pembayaran ||
           ''
         ).toLowerCase()
 
-        return metode.includes('cash')
+        return (
+          metode.includes('cash') ||
+          metode.includes('tunai')
+        )
       })
       .map((item, index) => {
-        const idBooking = ambilIdBooking(item, index)
+        const idBooking = String(
+          item.idBooking ??
+          item.id_booking ??
+          item.id ??
+          item.nomorBooking ??
+          `booking-${index}`
+        )
 
         return {
           ...item,
+
           id: idBooking,
           idBooking,
+
+          nama:
+            item.nama ||
+            item.nama_pelanggan ||
+            item.namaPelanggan ||
+            item.namaCustomer ||
+            'Nama belum tersedia',
+
+          program:
+            item.program ||
+            item.nama_program ||
+            item.namaProgram ||
+            item.jenisProgram ||
+            'Program workout',
+
+          metodePembayaran:
+            item.metodePembayaran ||
+            item.metode_pembayaran ||
+            '',
+
+          totalTagihan: ambilNominal(
+            item.totalTagihan ??
+            item.total_tagihan ??
+            item.total_harga ??
+            item.totalHarga ??
+            item.total_biaya ??
+            item.totalBiaya ??
+            item.total_pembayaran ??
+            item.totalPembayaran ??
+            item.harga
+          ),
         }
       })
   }, [dataBooking])
 
-  // INISIALISASI RIWAYAT PEMBAYARAN
-  useEffect(() => {
+  // INISIALISASI RIWAYAT PEMBAYARAN LOKAL
+  useMemo(() => {
     if (!setDaftarPembayaran) return
 
     setDaftarPembayaran((sebelumnya) => {
@@ -102,21 +144,20 @@ function KelolaCash({
     })
   }, [bookingCash, setDaftarPembayaran])
 
-  // DATA TRANSAKSI TERBARU
+  // DATA TRANSAKSI
   const transaksi = useMemo(() => {
     return bookingCash.map((item) => {
-      const totalTagihan = ambilNominal(
-        item.totalTagihan ??
-        item.totalHarga ??
-        item.totalBiaya ??
-        item.totalPembayaran ??
-        item.harga
-      )
+      const totalTagihan = item.totalTagihan || 0
 
-      const pembayaran = daftarPembayaran[item.id] || []
+      const pembayaran = Array.isArray(
+        daftarPembayaran[item.id]
+      )
+        ? daftarPembayaran[item.id]
+        : []
 
       const totalTerbayar = pembayaran.reduce(
-        (total, bayar) => total + Number(bayar.nominal || 0),
+        (total, bayar) =>
+          total + Number(bayar.nominal || 0),
         0
       )
 
@@ -127,7 +168,10 @@ function KelolaCash({
 
       let statusPembayaran = 'Belum Dibayar'
 
-      if (totalTagihan > 0 && totalTerbayar >= totalTagihan) {
+      if (
+        totalTagihan > 0 &&
+        totalTerbayar >= totalTagihan
+      ) {
         statusPembayaran = 'Lunas'
       } else if (totalTerbayar > 0) {
         statusPembayaran = 'Cicilan'
@@ -135,20 +179,6 @@ function KelolaCash({
 
       return {
         ...item,
-        id: item.id,
-        idBooking: item.idBooking,
-
-        nama:
-          item.nama ||
-          item.namaPelanggan ||
-          item.namaCustomer ||
-          'Nama belum tersedia',
-
-        program:
-          item.program ||
-          item.namaProgram ||
-          item.jenisProgram ||
-          'Program workout',
 
         totalTagihan,
         totalTerbayar,
@@ -169,8 +199,12 @@ function KelolaCash({
 
     return transaksi.filter((item) => {
       const cocokPencarian =
-        item.nama.toLowerCase().includes(kataKunci) ||
-        String(item.idBooking).toLowerCase().includes(kataKunci)
+        String(item.nama || '')
+          .toLowerCase()
+          .includes(kataKunci) ||
+        String(item.idBooking || '')
+          .toLowerCase()
+          .includes(kataKunci)
 
       const cocokStatus =
         status === 'Semua' ||
@@ -186,22 +220,29 @@ function KelolaCash({
     setModalInput(false)
   }
 
-  // DETAIL SELALU MENGGUNAKAN DATA TERBARU
+  // DATA DETAIL TERBARU
   const detailTerbaru = transaksiAktif
-    ? transaksi.find((item) => item.id === transaksiAktif)
+    ? transaksi.find(
+        (item) => item.id === transaksiAktif
+      )
     : null
 
   // BUKA MODAL INPUT
   const bukaInput = () => {
     if (!detailTerbaru) return
-    if (detailTerbaru.statusPembayaran === 'Lunas') return
+
+    if (detailTerbaru.statusPembayaran === 'Lunas') {
+      return
+    }
 
     setModalInput(true)
   }
 
-  // SIMPAN PEMBAYARAN
+  // SIMPAN PEMBAYARAN SEMENTARA
   const simpanPembayaran = ({ nominal, keterangan }) => {
-    if (!detailTerbaru || !setDaftarPembayaran) return
+    if (!detailTerbaru || !setDaftarPembayaran) {
+      return
+    }
 
     const id = detailTerbaru.id
     const nominalValid = Number(nominal)
@@ -211,6 +252,7 @@ function KelolaCash({
       nominalValid <= 0 ||
       nominalValid > detailTerbaru.sisaTagihan
     ) {
+      tampilkanPesan('Nominal pembayaran tidak valid.')
       return
     }
 
@@ -218,7 +260,10 @@ function KelolaCash({
       id: `cash-${Date.now()}`,
       idBooking: detailTerbaru.idBooking,
       nominal: nominalValid,
-      keterangan: String(keterangan || '').trim(),
+
+      keterangan: String(
+        keterangan || ''
+      ).trim(),
 
       tanggal: new Date().toLocaleString('id-ID', {
         day: '2-digit',
@@ -233,6 +278,7 @@ function KelolaCash({
 
     setDaftarPembayaran((sebelumnya) => ({
       ...sebelumnya,
+
       [id]: [
         ...(sebelumnya[id] || []),
         pembayaranBaru,
@@ -241,13 +287,9 @@ function KelolaCash({
 
     setModalInput(false)
 
-    setNotifikasi(
-      'Pembayaran dan keterangannya berhasil dicatat.'
+    tampilkanPesan(
+      'Pembayaran berhasil dicatat sementara. Data belum tersimpan di database.'
     )
-
-    setTimeout(() => {
-      setNotifikasi('')
-    }, 3000)
   }
 
   // TOTAL SISA TAGIHAN
@@ -260,7 +302,7 @@ function KelolaCash({
     <div className="min-h-screen min-w-0 bg-[#0D0D0D] text-white">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
 
-        {/* HEADER HALAMAN */}
+        {/* HEADER */}
         <div
           className={`${cardAnimation} mb-7 flex flex-wrap items-end justify-between gap-3`}
           style={animasiCard(0)}
@@ -275,7 +317,7 @@ function KelolaCash({
             </p>
           </div>
 
-          <div className="page-date-enter flex items-center gap-2 rounded-xl border border-[#303030] bg-[#1A1A1A] px-4 py-2.5 text-xs text-[#B8B8B8] transition-all duration-300 hover:border-[#F01E2C]/60 hover:bg-[#20191A] hover:text-white">
+          <div className="page-date-enter flex items-center gap-2 rounded-xl border border-[#303030] bg-[#1A1A1A] px-4 py-2.5 text-xs text-[#B8B8B8]">
             <FiCalendar size={14} />
 
             {new Date().toLocaleDateString('id-ID', {
@@ -284,6 +326,11 @@ function KelolaCash({
               year: 'numeric',
             })}
           </div>
+        </div>
+
+        {/* KETERANGAN INTEGRASI */}
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-300">
+          Data booking diambil dari backend. Pencatatan pembayaran dan cicilan masih sementara di frontend karena API pembayaran belum tersedia.
         </div>
 
         {/* NOTIFIKASI */}
@@ -341,6 +388,13 @@ function KelolaCash({
           </div>
         </div>
 
+        {/* JIKA DATA KOSONG */}
+        {transaksi.length === 0 && (
+          <div className="rounded-xl border border-[#292929] bg-[#171717] px-4 py-8 text-center text-sm text-[#888888]">
+            Belum ada booking dengan metode pembayaran Cash.
+          </div>
+        )}
+
       </div>
 
       {/* DETAIL TRANSAKSI */}
@@ -364,6 +418,7 @@ function KelolaCash({
           onSimpan={simpanPembayaran}
         />
       )}
+
     </div>
   )
 }

@@ -45,6 +45,20 @@ const ambilArrayData = (responseData) => {
   return []
 }
 
+// NORMALISASI NOMINAL
+const normalisasiNominal = (nilai) => {
+  if (typeof nilai === 'number') {
+    return nilai
+  }
+
+  if (typeof nilai === 'string') {
+    const angka = Number(nilai.replace(/[^\d]/g, ''))
+    return Number.isFinite(angka) ? angka : 0
+  }
+
+  return 0
+}
+
 // NORMALISASI DATA BOOKING BACKEND
 const normalisasiBooking = (item) => {
   const namaPelanggan =
@@ -68,32 +82,55 @@ const normalisasiBooking = (item) => {
     item.jadwal?.tanggal ??
     item.tanggal ??
     item.tanggal_booking ??
-    item.tanggal_jadwal
+    item.tanggal_jadwal ??
+    ''
 
   const jam =
     item.jadwal?.jam_mulai ??
     item.jadwal?.jam ??
-    item.jam
+    item.jam ??
+    ''
 
   let jadwalText = '-'
 
   if (tanggal && jam) {
-    jadwalText = `${tanggal} · ${jam}`
+    jadwalText = `${tanggal} · ${String(jam).slice(0, 5)}`
   } else if (tanggal) {
     jadwalText = tanggal
   } else if (typeof item.jadwal === 'string') {
     jadwalText = item.jadwal
   }
 
+  const idBooking = String(
+    item.id_booking ??
+    item.idBooking ??
+    item.id ??
+    item.kode_booking ??
+    ''
+  )
+
+  const totalBiaya = normalisasiNominal(
+    item.total_tagihan ??
+    item.total_biaya ??
+    item.total_harga ??
+    item.harga_total ??
+    item.total_pembayaran ??
+    item.harga ??
+    0
+  )
+
+  const metodePembayaran =
+    item.metode_pembayaran ??
+    item.metodePembayaran ??
+    item.metode_bayar ??
+    item.pembayaran ??
+    '-'
+
   return {
     ...item,
 
-    id: String(
-      item.id_booking ??
-      item.id ??
-      item.kode_booking ??
-      ''
-    ),
+    id: idBooking,
+    idBooking,
 
     nama: namaPelanggan,
 
@@ -118,17 +155,10 @@ const normalisasiBooking = (item) => {
     pelatih: namaPelatih,
     jadwal: jadwalText,
 
-    totalBiaya:
-      item.total_biaya ??
-      item.total_harga ??
-      item.harga_total ??
-      item.harga ??
-      0,
+    totalBiaya,
+    totalTagihan: totalBiaya,
 
-    metodePembayaran:
-      item.metode_pembayaran ??
-      item.metodePembayaran ??
-      '-',
+    metodePembayaran,
 
     status:
       item.status_booking ??
@@ -155,7 +185,7 @@ function DashboardAdmin() {
   const [loadingBooking, setLoadingBooking] = useState(true)
   const [errorBooking, setErrorBooking] = useState('')
 
-  // PEMBAYARAN CASH
+  // PEMBAYARAN CASH SEMENTARA DI FRONTEND
   const [daftarPembayaranCash, setDaftarPembayaranCash] = useState({})
 
   // LOADING KONFIRMASI
@@ -232,17 +262,28 @@ function DashboardAdmin() {
   }, [])
 
   // DATA BOOKING UNTUK KELOLA CASH
-  const bookingCash = booking.map((item) => ({
-    ...item,
-    idBooking: item.id,
-    namaPelanggan: item.nama,
-    totalTagihan:
-      typeof item.totalBiaya === 'number'
-        ? item.totalBiaya
-        : Number(
-            String(item.totalBiaya || '').replace(/[^\d]/g, '')
-          ) || 0,
-  }))
+  // HANYA BOOKING DENGAN METODE PEMBAYARAN CASH
+  const bookingCash = booking
+    .filter((item) => {
+      const metode = String(
+        item.metodePembayaran || ''
+      ).toLowerCase()
+
+      return (
+        metode.includes('cash') ||
+        metode.includes('tunai')
+      )
+    })
+    .map((item) => ({
+      ...item,
+
+      id: item.id,
+      idBooking: item.idBooking,
+
+      namaPelanggan: item.nama,
+
+      totalTagihan: item.totalBiaya,
+    }))
 
   // PINDAH MENU
   const handlePilihMenu = (namaMenu) => {
@@ -259,13 +300,15 @@ function DashboardAdmin() {
   const handleKonfirmasiPesanan = async (idPesanan) => {
     if (loadingKonfirmasi) return
 
-    const pesanan = booking.find(
-      (item) => item.id === String(idPesanan)
-    ) || pesananTerbaru.find(
-      (item) => item.id === String(idPesanan)
-    )
+    const pesanan =
+      booking.find(
+        (item) => item.id === String(idPesanan)
+      ) ||
+      pesananTerbaru.find(
+        (item) => item.id === String(idPesanan)
+      )
 
-    if (!pesanan) {
+    if (!pesanan || !pesanan.id) {
       alert('Data booking tidak ditemukan.')
       return
     }
@@ -359,7 +402,8 @@ function DashboardAdmin() {
     (item) =>
       item.status === 'Aktif' &&
       item.tanggal >= hariIni &&
-      Number(item.jumlahBooking || 0) < Number(item.kuota || 0)
+      Number(item.jumlahBooking || 0) <
+        Number(item.kuota || 0)
   ).length
 
   // TOTAL BOOKING
@@ -368,15 +412,18 @@ function DashboardAdmin() {
   )
 
   // PROGRAM TERBANYAK
-  const jumlahProgram = pesananTerbaru.reduce((hasil, item) => {
-    const namaProgram = item.program || 'Tidak diketahui'
+  const jumlahProgram = pesananTerbaru.reduce(
+    (hasil, item) => {
+      const namaProgram = item.program || 'Tidak diketahui'
 
-    if (namaProgram !== '-') {
-      hasil[namaProgram] = (hasil[namaProgram] || 0) + 1
-    }
+      if (namaProgram !== '-') {
+        hasil[namaProgram] = (hasil[namaProgram] || 0) + 1
+      }
 
-    return hasil
-  }, {})
+      return hasil
+    },
+    {}
+  )
 
   const programTerbanyak = Object.entries(jumlahProgram)
     .sort((a, b) => b[1] - a[1])[0]
@@ -474,11 +521,25 @@ function DashboardAdmin() {
 
       case 'Kelola Cash':
         return (
-          <KelolaCash
-            booking={bookingCash}
-            daftarPembayaran={daftarPembayaranCash}
-            setDaftarPembayaran={setDaftarPembayaranCash}
-          />
+          <>
+            {loadingBooking && (
+              <div className="mb-4 rounded-xl border border-[#292929] bg-[#171717] p-4 text-sm text-[#B8B8B8]">
+                Memuat booking Cash...
+              </div>
+            )}
+
+            {errorBooking && (
+              <div className="mb-4 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-400">
+                {errorBooking}
+              </div>
+            )}
+
+            <KelolaCash
+              booking={bookingCash}
+              daftarPembayaran={daftarPembayaranCash}
+              setDaftarPembayaran={setDaftarPembayaranCash}
+            />
+          </>
         )
 
       case 'Kelola Galeri':
@@ -532,11 +593,15 @@ function DashboardAdmin() {
             <div className="my-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
               <GrafikPendapatan
                 totalPendapatan={dataDashboard?.total_pendapatan ?? 0}
-                pendapatanBulanIni={dataDashboard?.pendapatan_bulan_ini ?? 0}
+                pendapatanBulanIni={
+                  dataDashboard?.pendapatan_bulan_ini ?? 0
+                }
               />
 
               <GrafikPelanggan
-                distribusiArea={dataDashboard?.distribusi_area ?? []}
+                distribusiArea={
+                  dataDashboard?.distribusi_area ?? []
+                }
               />
             </div>
 
@@ -548,7 +613,9 @@ function DashboardAdmin() {
             />
 
             <InfoAktivitas
-              bookingMenunggu={dataDashboard?.booking_menunggu ?? 0}
+              bookingMenunggu={
+                dataDashboard?.booking_menunggu ?? 0
+              }
             />
           </>
         )
