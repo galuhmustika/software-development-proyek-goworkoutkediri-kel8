@@ -20,12 +20,17 @@ class Booking extends Model
         'id_program',
         'id_jadwal',
         'tanggal_booking',
+        'tanggal_pilihan',
+        'jam_pilihan',
         'jumlah_peserta',
         'alamat',
         'link_maps',
         'status_booking',
+        'metode_pembayaran',
         'latitude',
         'longitude',
+        'kondisi',
+        'tujuan',
     ];
 
     public function pelanggan(): BelongsTo

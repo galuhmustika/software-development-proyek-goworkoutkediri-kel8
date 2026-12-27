@@ -11,10 +11,23 @@ class InformasiLayananController extends Controller
     public function show()
     {
         $data = InformasiLayanan::query()->first();
-        return response()->json(['success' => true, 'data' => $data ?? [
-            'jam_operasional' => [['hari' => 'Setiap hari', 'jam' => '07.00–11.00 dan 19.30–21.00']],
-            'metode_pembayaran' => [], 'wilayah_jangkauan' => 'Kediri dan sekitarnya', 'kontak_admin' => null,
-        ]]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $data ?? [
+                'jam_operasional' => [
+                    [
+                        'hari' => 'Setiap hari',
+                        'jam' => '07.00-11.00 dan 19.30-21.00',
+                    ],
+                ],
+                'metode_pembayaran' => [],
+                'wilayah_jangkauan' => 'Kediri dan sekitarnya',
+                'kontak_admin' => null,
+                'alamat_kantor' => null,
+                'link_lokasi' => null,
+            ],
+        ]);
     }
 
     public function update(Request $request)
@@ -28,9 +41,22 @@ class InformasiLayananController extends Controller
             'metode_pembayaran.*.detail' => 'nullable|string|max:255',
             'wilayah_jangkauan' => 'sometimes|nullable|string|max:2000',
             'kontak_admin' => 'sometimes|nullable|string|max:30',
+            'alamat_kantor' => 'sometimes|nullable|string|max:2000',
+            'link_lokasi' => 'sometimes|nullable|url|max:2000',
         ]);
+
         $record = InformasiLayanan::query()->first();
-        if (!$record) $record = InformasiLayanan::create($data); else $record->update($data);
-        return response()->json(['success' => true, 'message' => 'Informasi layanan berhasil diperbarui.', 'data' => $record->fresh()]);
+
+        if ($record) {
+            $record->update($data);
+        } else {
+            $record = InformasiLayanan::create($data);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Informasi layanan berhasil diperbarui.',
+            'data' => $record->fresh(),
+        ]);
     }
 }

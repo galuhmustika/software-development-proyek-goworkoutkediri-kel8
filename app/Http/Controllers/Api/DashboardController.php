@@ -45,9 +45,9 @@ class DashboardController extends Controller
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($out, ['Kode Booking', 'Nama Pelanggan', 'WhatsApp', 'Program', 'Tanggal', 'Jam', 'Jumlah Peserta', 'Alamat', 'Status', 'Biaya Latihan', 'Jarak (km)', 'Biaya Transportasi', 'Total Biaya', 'Pelatih']);
+            fputcsv($out, ['Kode Booking', 'Nama Pelanggan', 'WhatsApp', 'Program', 'Tanggal', 'Jam', 'Jumlah Peserta', 'Alamat', 'Status', 'Metode Pembayaran', 'Biaya Latihan', 'Jarak (km)', 'Biaya Transportasi', 'Total Biaya', 'Pelatih']);
             $query->orderBy('jadwal.tanggal')->chunk(200, function ($bookings) use ($out) {
-                foreach ($bookings as $b) fputcsv($out, [$b->kode_booking, $b->pelanggan->nama ?? '', $b->pelanggan->no_whatsapp ?? '', $b->program->nama_program ?? '', $b->jadwal->tanggal ?? '', ($b->jadwal->jam_mulai ?? '').' - '.($b->jadwal->jam_selesai ?? ''), $b->jumlah_peserta, $b->alamat, $b->status_booking, $b->detailBiaya->biaya_latihan ?? 0, $b->detailBiaya->jarak_km ?? 0, $b->detailBiaya->biaya_transportasi ?? 0, $b->detailBiaya->total_biaya ?? 0, $b->penugasanPelatih->pelatih->nama_pelatih ?? '']);
+                foreach ($bookings as $b) fputcsv($out, [$b->kode_booking, $b->pelanggan->nama ?? '', $b->pelanggan->no_whatsapp ?? '', $b->program->nama_program ?? '', $b->jadwal->tanggal ?? '', ($b->jadwal->jam_mulai ?? '').' - '.($b->jadwal->jam_selesai ?? ''), $b->jumlah_peserta, $b->alamat, $b->status_booking, $b->metode_pembayaran ?? '', $b->detailBiaya->biaya_latihan ?? 0, $b->detailBiaya->jarak_km ?? 0, $b->detailBiaya->biaya_transportasi ?? 0, $b->detailBiaya->total_biaya ?? 0, $b->penugasanPelatih->pelatih->nama_pelatih ?? '']);
             });
             fclose($out);
         }, 'laporan-booking-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

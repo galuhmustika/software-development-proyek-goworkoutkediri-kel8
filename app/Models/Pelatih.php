@@ -13,6 +13,7 @@ class Pelatih extends Model
 
     protected $fillable = [
         'nama_pelatih',
+        'deskripsi',
         'lokasi_keberangkatan',
         'no_whatsapp',
         'status_pelatih',

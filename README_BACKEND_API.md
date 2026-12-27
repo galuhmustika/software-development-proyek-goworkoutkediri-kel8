@@ -24,6 +24,7 @@ Sebagian besar endpoint mengembalikan JSON dengan `success`, `message` (jika ada
 | POST | `/api/login` | Login admin; mengembalikan token Sanctum |
 | GET | `/api/program` | Daftar program |
 | GET | `/api/program/{id}` | Detail program |
+| GET | `/api/pelatih` | Daftar nama pelatih aktif untuk pelanggan |
 | GET | `/api/jadwal?tanggal=YYYY-MM-DD&tersedia=1` | Daftar jadwal, dapat difilter tanggal dan ketersediaan |
 | GET | `/api/galeri` | Daftar foto galeri |
 | GET | `/api/informasi-layanan` | Jam operasional, metode pembayaran, wilayah jangkauan, dan kontak admin |
@@ -41,6 +42,7 @@ Sebagian besar endpoint mengembalikan JSON dengan `success`, `message` (jika ada
   "jenis_kelamin": "Laki-laki",
   "alamat": "Kota Kediri, Jawa Timur",
   "link_maps": "https://maps.google.com/...",
+  "metode_pembayaran": "Transfer Bank",
   "id_program": 1,
   "id_jadwal": 1,
   "jumlah_peserta": 2,
@@ -63,6 +65,7 @@ Kirim header `Authorization: Bearer {token}` dan `Accept: application/json`.
 | GET | `/api/admin/dashboard` | Ringkasan booking, pendapatan, tren, dan area |
 | GET | `/api/admin/booking` | Daftar booking; filter `status_booking`, `tanggal_mulai`, `tanggal_selesai`, `q`, `per_page` |
 | GET | `/api/admin/booking/{id}` | Detail booking |
+| PUT | `/api/admin/booking/{id}` | Edit data pelanggan dan alamat booking |
 | PATCH | `/api/admin/booking/{id}/status` | Ubah status: `Menunggu`, `Dikonfirmasi`, `Selesai`, `Dibatalkan` |
 | GET | `/api/admin/laporan` | Laporan dengan filter tanggal/status |
 | GET | `/api/admin/laporan/export` | Unduh laporan CSV dengan filter yang sama |
@@ -70,7 +73,7 @@ Kirim header `Authorization: Bearer {token}` dan `Accept: application/json`.
 | POST/PUT/PATCH/DELETE | `/api/admin/jadwal[/{id}]` | CRUD jadwal |
 | GET/POST/PUT/PATCH/DELETE | `/api/admin/pelatih[/{id}]` | CRUD pelatih |
 | PUT | `/api/admin/informasi-layanan` | Ubah informasi layanan yang tampil di sisi pelanggan |
-| POST/DELETE | `/api/admin/galeri[/{id}]` | Tambah/hapus foto galeri |
+| POST/PUT/DELETE | `/api/admin/galeri[/{id}]` | Tambah, edit, dan hapus foto galeri |
 | POST | `/api/penugasan-pelatih` | Penugasan manual, tetap memeriksa ketersediaan |
 | POST | `/api/penugasan-pelatih/otomatis` | Menugaskan satu booking secara otomatis; body `id_booking` |
 | POST | `/api/penugasan-pelatih/otomatis-semua` | Menugaskan seluruh booking belum tertugaskan; body opsional `tanggal` |
@@ -135,7 +138,7 @@ Unggah galeri menggunakan `multipart/form-data` dengan field `judul`, opsional `
 
 ### Kuota jadwal dan informasi layanan
 
-Migration baru menambahkan `jadwal.kuota` tanpa menghapus data lama (nilai default 1 untuk jadwal lama). Saat membuat jadwal admin dapat mengirim `kuota`; jika tidak dikirim, sistem memakai jumlah pelatih aktif. Booking ditolak ketika kuota habis dan slot baru berstatus `Dipesan` ketika kapasitas penuh. Jika booking dibatalkan, kapasitas dilepas kembali.
+Migration baru menambahkan kolom opsional `booking.metode_pembayaran` (jika belum ada) dan `jadwal.kuota` tanpa menghapus data lama (nilai default 1 untuk jadwal lama). Saat membuat jadwal admin dapat mengirim `kuota`; jika tidak dikirim, sistem memakai jumlah pelatih aktif. Booking ditolak ketika kuota habis dan slot baru berstatus `Dipesan` ketika kapasitas penuh. Jika booking dibatalkan, kapasitas dilepas kembali.
 
 Contoh memperbarui informasi layanan (Bearer token admin):
 
@@ -162,3 +165,12 @@ Gunakan `GET /api/informasi-layanan` pada frontend agar informasi yang diperbaru
 - [x] Pengaturan jam layanan, metode pembayaran, wilayah jangkauan, dan kontak admin melalui API informasi layanan.
 
 Catatan verifikasi: seluruh file PHP lolos `php -l`. Pengujian integrasi Laravel belum dapat dijalankan di lingkungan penyusunan ZIP ini karena folder `vendor` tidak disertakan dalam arsip sumber. Jalankan `composer install`, lalu `php artisan test` di komputer proyek untuk menjalankan test suite menggunakan konfigurasi database lokal.
+
+## Endpoint tambahan untuk integrasi Frontend
+
+- `GET /api/pelatih` — daftar nama pelatih aktif untuk halaman publik; hanya mengembalikan ID, nama, dan status.
+- `PUT /api/admin/booking/{id}` — memperbarui data pelanggan dan alamat booking (nama, no_whatsapp, email, jenis_kelamin, alamat, link_maps).
+- Menu Kelola Booking pada frontend menyediakan tombol penugasan otomatis massal melalui `POST /api/penugasan-pelatih/otomatis-semua`.
+- `POST` atau `PUT /api/admin/galeri/{id}` — memperbarui judul/deskripsi dan opsional foto galeri. POST multipart/form-data digunakan agar upload file kompatibel dengan PHP.
+
+CORS dikonfigurasi untuk Vite pada port 5174. Jika port frontend berubah, sesuaikan `config/cors.php`.
