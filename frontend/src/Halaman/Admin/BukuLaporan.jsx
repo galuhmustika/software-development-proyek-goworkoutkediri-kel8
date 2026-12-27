@@ -1,6 +1,8 @@
 
-import { useMemo, useState } from 'react'
-import { FiCalendar } from 'react-icons/fi'
+import { useCallback, useEffect, useState } from 'react'
+import { FiCalendar, FiRefreshCw } from 'react-icons/fi'
+
+import api from '../../services/api'
 
 import FilterPeriode from '../../components/BukuLaporan/FilterPeriode'
 import LaporanPendapatan from '../../components/BukuLaporan/LaporanPendapatan'
@@ -8,94 +10,84 @@ import LaporanPelanggan from '../../components/BukuLaporan/LaporanPelanggan'
 import LaporanBooking from '../../components/BukuLaporan/LaporanBooking'
 import LaporanWilayah from '../../components/BukuLaporan/LaporanWilayah'
 
-// DATA DUMMY PENDAPATAN
-const pendapatanDummy = [
-  { id: 1, tanggal: '2026-12-01', pelanggan: 'Nadia Putri', program: 'Personal Home', metode: 'Cash', jumlah: 25000, status: 'Lunas' },
-  { id: 2, tanggal: '2026-12-02', pelanggan: 'Dina Amelia', program: 'Group Home', metode: 'QRIS', jumlah: 50000, status: 'Lunas' },
-  { id: 3, tanggal: '2026-12-03', pelanggan: 'Rizky Pratama', program: 'Personal Home', metode: 'Transfer BRI', jumlah: 25000, status: 'Lunas' },
-  { id: 4, tanggal: '2026-12-04', pelanggan: 'Salsa Maharani', program: 'Group Home', metode: 'QRIS', jumlah: 75000, status: 'Lunas' },
-  { id: 5, tanggal: '2026-12-05', pelanggan: 'Fajar Ramadhan', program: 'Personal Home', metode: 'Cash', jumlah: 25000, status: 'Belum Lunas' },
-  { id: 6, tanggal: '2026-12-06', pelanggan: 'Nadia Putri', program: 'Personal Home', metode: 'Transfer BRI', jumlah: 25000, status: 'Lunas' },
-  { id: 7, tanggal: '2026-12-07', pelanggan: 'Aulia Safitri', program: 'Group Home', metode: 'QRIS', jumlah: 100000, status: 'Lunas' },
-  { id: 8, tanggal: '2026-12-08', pelanggan: 'Dimas Saputra', program: 'Personal Home', metode: 'Cash', jumlah: 25000, status: 'Lunas' },
-  { id: 9, tanggal: '2026-12-09', pelanggan: 'Maya Anggraini', program: 'Group Home', metode: 'Transfer BRI', jumlah: 75000, status: 'Lunas' },
-  { id: 10, tanggal: '2026-12-10', pelanggan: 'Galih Prakoso', program: 'Personal Home', metode: 'QRIS', jumlah: 25000, status: 'Belum Lunas' },
-  { id: 11, tanggal: '2026-11-15', pelanggan: 'Rani Oktavia', program: 'Personal Home', metode: 'Cash', jumlah: 25000, status: 'Lunas' },
-  { id: 12, tanggal: '2026-11-20', pelanggan: 'Andi Firmansyah', program: 'Group Home', metode: 'QRIS', jumlah: 100000, status: 'Lunas' },
-]
-
-// DATA DUMMY PELANGGAN
-const pelangganDummy = [
-  { id: 1, nama: 'Nadia Putri', whatsapp: '081234567801', gender: 'Perempuan', program: 'Personal Home', kecamatan: 'Mojoroto', tanggal: '2026-12-01' },
-  { id: 2, nama: 'Dina Amelia', whatsapp: '081234567802', gender: 'Perempuan', program: 'Group Home', kecamatan: 'Kota', tanggal: '2026-12-02' },
-  { id: 3, nama: 'Rizky Pratama', whatsapp: '081234567803', gender: 'Laki-laki', program: 'Personal Home', kecamatan: 'Pesantren', tanggal: '2026-12-03' },
-  { id: 4, nama: 'Salsa Maharani', whatsapp: '081234567804', gender: 'Perempuan', program: 'Group Home', kecamatan: 'Mojoroto', tanggal: '2026-12-04' },
-  { id: 5, nama: 'Fajar Ramadhan', whatsapp: '081234567805', gender: 'Laki-laki', program: 'Personal Home', kecamatan: 'Kota', tanggal: '2026-12-05' },
-  { id: 6, nama: 'Aulia Safitri', whatsapp: '081234567806', gender: 'Perempuan', program: 'Group Home', kecamatan: 'Pesantren', tanggal: '2026-12-07' },
-  { id: 7, nama: 'Dimas Saputra', whatsapp: '081234567807', gender: 'Laki-laki', program: 'Personal Home', kecamatan: 'Mojoroto', tanggal: '2026-12-08' },
-  { id: 8, nama: 'Maya Anggraini', whatsapp: '081234567808', gender: 'Perempuan', program: 'Group Home', kecamatan: 'Kota', tanggal: '2026-12-09' },
-  { id: 9, nama: 'Galih Prakoso', whatsapp: '081234567809', gender: 'Laki-laki', program: 'Personal Home', kecamatan: 'Pesantren', tanggal: '2026-12-10' },
-  { id: 10, nama: 'Rani Oktavia', whatsapp: '081234567810', gender: 'Perempuan', program: 'Personal Home', kecamatan: 'Mojoroto', tanggal: '2026-11-15' },
-]
-
-// DATA DUMMY BOOKING
-const bookingDummy = [
-  { id: 'GWO-001', tanggal: '2026-12-01', pelanggan: 'Nadia Putri', program: 'Personal Home', pelatih: 'Coach Elle', jadwal: '07.00', status: 'Selesai' },
-  { id: 'GWO-002', tanggal: '2026-12-02', pelanggan: 'Dina Amelia', program: 'Group Home', pelatih: 'Coach Ardian', jadwal: '08.00', status: 'Selesai' },
-  { id: 'GWO-003', tanggal: '2026-12-03', pelanggan: 'Rizky Pratama', program: 'Personal Home', pelatih: 'Coach Erika', jadwal: '09.00', status: 'Menunggu Konfirmasi' },
-  { id: 'GWO-004', tanggal: '2026-12-04', pelanggan: 'Salsa Maharani', program: 'Group Home', pelatih: 'Coach Elle', jadwal: '10.00', status: 'Selesai' },
-  { id: 'GWO-005', tanggal: '2026-12-05', pelanggan: 'Fajar Ramadhan', program: 'Personal Home', pelatih: 'Coach Galuh', jadwal: '11.00', status: 'Dibatalkan' },
-  { id: 'GWO-006', tanggal: '2026-12-07', pelanggan: 'Aulia Safitri', program: 'Group Home', pelatih: 'Coach Vena', jadwal: '19.30', status: 'Selesai' },
-  { id: 'GWO-007', tanggal: '2026-12-08', pelanggan: 'Dimas Saputra', program: 'Personal Home', pelatih: 'Coach Elle', jadwal: '07.00', status: 'Selesai' },
-  { id: 'GWO-008', tanggal: '2026-12-09', pelanggan: 'Maya Anggraini', program: 'Group Home', pelatih: 'Coach Ardian', jadwal: '08.00', status: 'Menunggu Konfirmasi' },
-  { id: 'GWO-009', tanggal: '2026-12-10', pelanggan: 'Galih Prakoso', program: 'Personal Home', pelatih: 'Coach Erika', jadwal: '09.00', status: 'Selesai' },
-  { id: 'GWO-010', tanggal: '2026-11-15', pelanggan: 'Rani Oktavia', program: 'Personal Home', pelatih: 'Coach Elle', jadwal: '10.00', status: 'Selesai' },
-]
-
 function BukuLaporan() {
   const [tanggalMulai, setTanggalMulai] = useState('2026-12-01')
   const [tanggalAkhir, setTanggalAkhir] = useState('2026-12-31')
+
+  const [pendapatan, setPendapatan] = useState([])
+  const [pelanggan, setPelanggan] = useState([])
+  const [booking, setBooking] = useState([])
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   // ANIMASI KEMUNCULAN
   const animasiCard = (delay) => ({
     animationDelay: `${delay}ms`,
   })
 
-  const cardAnimation =
-    'animate-[fadeUp_0.5s_ease-out_both]'
+  const cardAnimation = 'animate-[fadeUp_0.5s_ease-out_both]'
 
-  // FILTER DATA PENDAPATAN
-  const pendapatan = useMemo(
-    () =>
-      pendapatanDummy.filter(
-        (item) =>
-          item.tanggal >= tanggalMulai &&
-          item.tanggal <= tanggalAkhir,
-      ),
-    [tanggalMulai, tanggalAkhir],
-  )
+  // AMBIL DATA LAPORAN DARI BACKEND
+  const ambilLaporan = useCallback(async () => {
+    if (!tanggalMulai || !tanggalAkhir) return
 
-  // FILTER DATA PELANGGAN
-  const pelanggan = useMemo(
-    () =>
-      pelangganDummy.filter(
-        (item) =>
-          item.tanggal >= tanggalMulai &&
-          item.tanggal <= tanggalAkhir,
-      ),
-    [tanggalMulai, tanggalAkhir],
-  )
+    if (tanggalMulai > tanggalAkhir) {
+      setError('Tanggal mulai tidak boleh melebihi tanggal akhir.')
+      return
+    }
 
-  // FILTER DATA BOOKING
-  const booking = useMemo(
-    () =>
-      bookingDummy.filter(
-        (item) =>
-          item.tanggal >= tanggalMulai &&
-          item.tanggal <= tanggalAkhir,
-      ),
-    [tanggalMulai, tanggalAkhir],
-  )
+    try {
+      setLoading(true)
+      setError('')
+
+      const response = await api.get('/admin/laporan', {
+        params: {
+          tanggal_mulai: tanggalMulai,
+          tanggal_selesai: tanggalAkhir,
+        },
+      })
+
+      const hasil = response.data?.data ?? response.data
+
+      // Ambil masing-masing bagian laporan
+      setPendapatan(
+        Array.isArray(hasil?.pendapatan)
+          ? hasil.pendapatan
+          : [],
+      )
+
+      setPelanggan(
+        Array.isArray(hasil?.pelanggan)
+          ? hasil.pelanggan
+          : [],
+      )
+
+      setBooking(
+        Array.isArray(hasil?.booking)
+          ? hasil.booking
+          : [],
+      )
+    } catch (err) {
+      console.error('Gagal mengambil laporan:', err)
+
+      setError(
+        err.response?.data?.message ||
+          'Gagal mengambil data laporan. Silakan coba lagi.',
+      )
+
+      setPendapatan([])
+      setPelanggan([])
+      setBooking([])
+    } finally {
+      setLoading(false)
+    }
+  }, [tanggalMulai, tanggalAkhir])
+
+  // LOAD DATA PERTAMA KALI DAN SAAT PERIODE BERUBAH
+  useEffect(() => {
+    ambilLaporan()
+  }, [ambilLaporan])
 
   return (
     <div className="min-h-screen min-w-0 space-y-6 text-white">
@@ -139,41 +131,70 @@ function BukuLaporan() {
         />
       </div>
 
-      {/* LAPORAN PENDAPATAN */}
-      <div
-        className={cardAnimation}
-        style={animasiCard(200)}
-      >
-        <LaporanPendapatan
-          data={pendapatan}
-          pelanggan={pelanggan}
-          booking={booking}
-        />
-      </div>
+      {/* LOADING */}
+      {loading && (
+        <div className="flex items-center justify-center gap-3 rounded-xl border border-[#303030] bg-[#1A1A1A] p-6 text-sm text-[#B8B8B8]">
+          <FiRefreshCw className="animate-spin text-[#F01E2C]" size={18} />
+          Memuat data laporan...
+        </div>
+      )}
 
-      {/* LAPORAN PELANGGAN */}
-      <div
-        className={cardAnimation}
-        style={animasiCard(300)}
-      >
-        <LaporanPelanggan data={pelanggan} />
-      </div>
+      {/* ERROR */}
+      {!loading && error && (
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5">
+          <p className="text-sm text-red-400">{error}</p>
 
-      {/* LAPORAN BOOKING */}
-      <div
-        className={cardAnimation}
-        style={animasiCard(400)}
-      >
-        <LaporanBooking data={booking} />
-      </div>
+          <button
+            type="button"
+            onClick={ambilLaporan}
+            className="mt-3 flex items-center gap-2 rounded-lg bg-[#F01E2C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+          >
+            <FiRefreshCw size={14} />
+            Coba Lagi
+          </button>
+        </div>
+      )}
 
-      {/* LAPORAN WILAYAH */}
-      <div
-        className={cardAnimation}
-        style={animasiCard(500)}
-      >
-        <LaporanWilayah data={pelanggan} />
-      </div>
+      {/* DATA LAPORAN */}
+      {!loading && !error && (
+        <>
+          {/* LAPORAN PENDAPATAN */}
+          <div
+            className={cardAnimation}
+            style={animasiCard(200)}
+          >
+            <LaporanPendapatan
+              data={pendapatan}
+              pelanggan={pelanggan}
+              booking={booking}
+            />
+          </div>
+
+          {/* LAPORAN PELANGGAN */}
+          <div
+            className={cardAnimation}
+            style={animasiCard(300)}
+          >
+            <LaporanPelanggan data={pelanggan} />
+          </div>
+
+          {/* LAPORAN BOOKING */}
+          <div
+            className={cardAnimation}
+            style={animasiCard(400)}
+          >
+            <LaporanBooking data={booking} />
+          </div>
+
+          {/* LAPORAN WILAYAH */}
+          <div
+            className={cardAnimation}
+            style={animasiCard(500)}
+          >
+            <LaporanWilayah data={pelanggan} />
+          </div>
+        </>
+      )}
 
     </div>
   )
