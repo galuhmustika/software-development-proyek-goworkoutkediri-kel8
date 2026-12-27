@@ -1,10 +1,11 @@
+
 import { useEffect, useRef, useState } from 'react'
 import {
   FiClock,
   FiActivity,
 } from 'react-icons/fi'
 
-function InfoAktivitas() {
+function InfoAktivitas({ bookingMenunggu = 0 }) {
   const containerRef = useRef(null)
   const [terlihat, setTerlihat] = useState(false)
 
@@ -59,7 +60,11 @@ function InfoAktivitas() {
           </h3>
 
           <p className="mt-1 text-xs leading-relaxed text-[#888888] transition-colors duration-300 group-hover:text-[#AAAAAA]">
-            Ada 12 pesanan yang menunggu konfirmasi admin.
+            Ada{' '}
+            <span className="font-semibold text-amber-400">
+              {Number(bookingMenunggu) || 0} pesanan
+            </span>{' '}
+            yang menunggu konfirmasi admin.
             Periksa booking agar jadwal pelanggan dapat diproses.
           </p>
         </div>
