@@ -28,26 +28,142 @@ import KelolaGaleri from './KelolaGaleri'
 import KelolaInformasi from './KelolaInformasi'
 import BukuLaporan from './BukuLaporan'
 
+// MENGAMBIL ARRAY DATA DARI RESPONSE API
+const ambilArrayData = (responseData) => {
+  if (Array.isArray(responseData)) {
+    return responseData
+  }
+
+  if (Array.isArray(responseData?.data)) {
+    return responseData.data
+  }
+
+  if (Array.isArray(responseData?.data?.data)) {
+    return responseData.data.data
+  }
+
+  return []
+}
+
+// NORMALISASI DATA BOOKING BACKEND
+const normalisasiBooking = (item) => {
+  const namaPelanggan =
+    item.nama ??
+    item.nama_pelanggan ??
+    item.pelanggan?.nama ??
+    '-'
+
+  const namaProgram =
+    item.program?.nama_program ??
+    item.nama_program ??
+    (typeof item.program === 'string' ? item.program : '-') 
+
+  const namaPelatih =
+    item.pelatih?.nama_pelatih ??
+    item.pelatih?.nama ??
+    item.nama_pelatih ??
+    (typeof item.pelatih === 'string' ? item.pelatih : '-')
+
+  const tanggal =
+    item.jadwal?.tanggal ??
+    item.tanggal ??
+    item.tanggal_booking ??
+    item.tanggal_jadwal
+
+  const jam =
+    item.jadwal?.jam_mulai ??
+    item.jadwal?.jam ??
+    item.jam
+
+  let jadwal = '-'
+
+  if (tanggal && jam) {
+    jadwal = `${tanggal} · ${jam}`
+  } else if (tanggal) {
+    jadwal = tanggal
+  } else if (typeof item.jadwal === 'string') {
+    jadwal = item.jadwal
+  }
+
+  return {
+    ...item,
+
+    id: String(
+      item.id_booking ??
+      item.id ??
+      item.kode_booking ??
+      ''
+    ),
+
+    nama: namaPelanggan,
+
+    inisial:
+      item.inisial ??
+      (namaPelanggan !== '-'
+        ? namaPelanggan
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((kata) => kata.charAt(0).toUpperCase())
+            .join('')
+        : '-'),
+
+    whatsapp:
+      item.no_whatsapp ??
+      item.whatsapp ??
+      item.pelanggan?.no_whatsapp ??
+      '-',
+
+    program: namaProgram,
+
+    pelatih: namaPelatih,
+
+    jadwal,
+
+    totalBiaya:
+      item.total_biaya ??
+      item.total_harga ??
+      item.harga_total ??
+      item.harga ??
+      0,
+
+    metodePembayaran:
+      item.metode_pembayaran ??
+      item.metodePembayaran ??
+      '-',
+
+    status:
+      item.status_booking ??
+      item.status ??
+      '-',
+  }
+}
+
 function DashboardAdmin() {
   const [menuAktif, setMenuAktif] = useState('Dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  // DATA DASHBOARD DARI BACKEND
+  // DATA DASHBOARD
   const [dataDashboard, setDataDashboard] = useState(null)
   const [pesananTerbaru, setPesananTerbaru] = useState([])
   const [loadingDashboard, setLoadingDashboard] = useState(true)
   const [errorDashboard, setErrorDashboard] = useState('')
 
-  // DATA JADWAL BERSAMA KELOLA JADWAL
+  // DATA JADWAL
   const [jadwal, setJadwal] = useState([])
 
   // DATA BOOKING UTAMA
   const [booking, setBooking] = useState([])
+  const [loadingBooking, setLoadingBooking] = useState(true)
+  const [errorBooking, setErrorBooking] = useState('')
 
-  // RIWAYAT PEMBAYARAN CASH BERSAMA KELOLA CASH
+  // RIWAYAT PEMBAYARAN CASH
   const [daftarPembayaranCash, setDaftarPembayaranCash] = useState({})
 
-  // MENGAMBIL DATA DASHBOARD DARI BACKEND
+  // LOADING KONFIRMASI PESANAN
+  const [loadingKonfirmasi, setLoadingKonfirmasi] = useState(false)
+
+  // MENGAMBIL DATA DASHBOARD
   useEffect(() => {
     const ambilDataDashboard = async () => {
       try {
@@ -60,84 +176,20 @@ function DashboardAdmin() {
 
         setDataDashboard(hasil)
 
-        // DATA BOOKING TERBARU
-        const daftarBooking = Array.isArray(hasil?.booking_terbaru)
-          ? hasil.booking_terbaru
-          : []
+        // BOOKING TERBARU DARI DASHBOARD
+        const daftarBooking = ambilArrayData(
+          hasil?.booking_terbaru
+        )
 
-        const bookingTerbaru = daftarBooking.map((item) => {
-          const namaPelanggan =
-            item.nama ??
-            item.nama_pelanggan ??
-            item.pelanggan?.nama ??
-            '-'
-
-          return {
-            ...item,
-
-            id:
-              item.id ??
-              item.id_booking ??
-              item.kode_booking ??
-              '-',
-
-            nama: namaPelanggan,
-
-            inisial:
-              item.inisial ??
-              (namaPelanggan !== '-'
-                ? namaPelanggan
-                    .split(' ')
-                    .map((kata) => kata[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()
-                : '-'),
-
-            whatsapp:
-              item.whatsapp ??
-              item.no_whatsapp ??
-              item.pelanggan?.no_whatsapp ??
-              '-',
-
-            program:
-              item.program?.nama_program ??
-              item.nama_program ??
-              item.program ??
-              '-',
-
-            pelatih:
-              item.pelatih?.nama ??
-              item.nama_pelatih ??
-              item.pelatih ??
-              '-',
-
-            jadwal: item.jadwal?.tanggal
-              ? `${item.jadwal.tanggal} · ${item.jadwal.jam ?? ''}`
-              : item.tanggal_jadwal ?? item.jadwal ?? '-',
-
-            totalBiaya:
-              item.total_biaya ??
-              item.total_harga ??
-              item.harga ??
-              '-',
-
-            metodePembayaran:
-              item.metode_pembayaran ??
-              item.metodePembayaran ??
-              '-',
-
-            status: item.status ?? '-',
-          }
-        })
-
-        setPesananTerbaru(bookingTerbaru)
+        setPesananTerbaru(
+          daftarBooking.map(normalisasiBooking)
+        )
       } catch (error) {
         console.error('Gagal mengambil data dashboard:', error)
 
         setErrorDashboard(
           error.response?.data?.message ||
-            'Data dashboard gagal dimuat. Silakan coba lagi.'
+          'Data dashboard gagal dimuat. Silakan coba lagi.'
         )
       } finally {
         setLoadingDashboard(false)
@@ -145,6 +197,37 @@ function DashboardAdmin() {
     }
 
     ambilDataDashboard()
+  }, [])
+
+  // MENGAMBIL SELURUH DATA BOOKING
+  useEffect(() => {
+    const ambilDataBooking = async () => {
+      try {
+        setLoadingBooking(true)
+        setErrorBooking('')
+
+        const response = await api.get('/admin/booking')
+
+        const hasil = response.data?.data ?? response.data
+
+        const daftarBooking = ambilArrayData(hasil)
+
+        const bookingNormal = daftarBooking.map(normalisasiBooking)
+
+        setBooking(bookingNormal)
+      } catch (error) {
+        console.error('Gagal mengambil daftar booking:', error)
+
+        setErrorBooking(
+          error.response?.data?.message ||
+          'Daftar booking gagal dimuat.'
+        )
+      } finally {
+        setLoadingBooking(false)
+      }
+    }
+
+    ambilDataBooking()
   }, [])
 
   // DATA BOOKING UNTUK KELOLA CASH
@@ -171,39 +254,71 @@ function DashboardAdmin() {
     })
   }
 
-  // KONFIRMASI PESANAN
-  const handleKonfirmasiPesanan = (idPesanan) => {
-    setBooking((dataSebelumnya) =>
-      dataSebelumnya.map((pesanan) => {
-        if (
-          pesanan.id === idPesanan &&
-          pesanan.status === 'Menunggu Konfirmasi'
-        ) {
-          return {
-            ...pesanan,
-            status: 'Dikonfirmasi',
-          }
-        }
+  // KONFIRMASI PESANAN DARI DASHBOARD
+  const handleKonfirmasiPesanan = async (idPesanan) => {
+    if (loadingKonfirmasi) return
 
-        return pesanan
-      })
+    const pesanan = booking.find(
+      (item) => item.id === String(idPesanan)
+    ) || pesananTerbaru.find(
+      (item) => item.id === String(idPesanan)
     )
 
-    setPesananTerbaru((dataSebelumnya) =>
-      dataSebelumnya.map((pesanan) => {
-        if (
-          pesanan.id === idPesanan &&
-          pesanan.status === 'Menunggu Konfirmasi'
-        ) {
-          return {
-            ...pesanan,
-            status: 'Dikonfirmasi',
-          }
-        }
+    if (!pesanan) {
+      alert('Data booking tidak ditemukan.')
+      return
+    }
 
-        return pesanan
-      })
-    )
+    try {
+      setLoadingKonfirmasi(true)
+
+      await api.patch(
+        `/admin/booking/${pesanan.id}/status`,
+        {
+          status_booking: 'Dikonfirmasi',
+        }
+      )
+
+      // PERBARUI DATA BOOKING UTAMA
+      setBooking((dataSebelumnya) =>
+        dataSebelumnya.map((item) =>
+          item.id === pesanan.id
+            ? { ...item, status: 'Dikonfirmasi' }
+            : item
+        )
+      )
+
+      // PERBARUI PESANAN TERBARU
+      setPesananTerbaru((dataSebelumnya) =>
+        dataSebelumnya.map((item) =>
+          item.id === pesanan.id
+            ? { ...item, status: 'Dikonfirmasi' }
+            : item
+        )
+      )
+
+      // PERBARUI JUMLAH BOOKING MENUNGGU
+      setDataDashboard((dataSebelumnya) =>
+        dataSebelumnya
+          ? {
+              ...dataSebelumnya,
+              booking_menunggu: Math.max(
+                0,
+                Number(dataSebelumnya.booking_menunggu || 0) - 1
+              ),
+            }
+          : dataSebelumnya
+      )
+    } catch (error) {
+      console.error('Gagal mengonfirmasi booking:', error)
+
+      alert(
+        error.response?.data?.message ||
+        'Gagal mengonfirmasi booking. Silakan coba lagi.'
+      )
+    } finally {
+      setLoadingKonfirmasi(false)
+    }
   }
 
   // TANGGAL HARI INI
@@ -233,12 +348,12 @@ function DashboardAdmin() {
     return `Rp ${jumlah.toLocaleString('id-ID')}`
   }
 
-  // TOTAL PENDAPATAN DARI BACKEND
+  // TOTAL PENDAPATAN
   const totalPendapatan = Number(
     dataDashboard?.total_pendapatan || 0
   )
 
-  // JUMLAH SESI YANG MASIH TERSEDIA
+  // JUMLAH SESI TERSEDIA
   const sesiTersedia = jadwal.filter(
     (item) =>
       item.status === 'Aktif' &&
@@ -246,8 +361,10 @@ function DashboardAdmin() {
       Number(item.jumlahBooking || 0) < Number(item.kuota || 0)
   ).length
 
-  // TOTAL BOOKING DARI BACKEND
-  const totalBooking = Number(dataDashboard?.total_booking || 0)
+  // TOTAL BOOKING
+  const totalBooking = Number(
+    dataDashboard?.total_booking || 0
+  )
 
   // PROGRAM TERBANYAK DARI BOOKING TERBARU
   const jumlahProgram = pesananTerbaru.reduce((hasil, item) => {
@@ -301,7 +418,10 @@ function DashboardAdmin() {
 
   // STYLE STATUS
   const getStatusStyle = (status) => {
-    if (status === 'Menunggu Konfirmasi') {
+    if (
+      status === 'Menunggu Konfirmasi' ||
+      status === 'Menunggu'
+    ) {
       return 'bg-amber-500/10 text-amber-400'
     }
 
@@ -313,6 +433,10 @@ function DashboardAdmin() {
       return 'bg-emerald-500/10 text-emerald-400'
     }
 
+    if (status === 'Dibatalkan') {
+      return 'bg-red-500/10 text-red-400'
+    }
+
     return 'bg-[#333333] text-[#B8B8B8]'
   }
 
@@ -321,10 +445,24 @@ function DashboardAdmin() {
     switch (menuAktif) {
       case 'Kelola Booking Pelanggan':
         return (
-          <KelolaBooking
-            booking={booking}
-            setBooking={setBooking}
-          />
+          <>
+            {loadingBooking && (
+              <div className="mb-4 rounded-xl border border-[#292929] bg-[#171717] p-4 text-sm text-[#B8B8B8]">
+                Memuat daftar booking...
+              </div>
+            )}
+
+            {errorBooking && (
+              <div className="mb-4 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-400">
+                {errorBooking}
+              </div>
+            )}
+
+            <KelolaBooking
+              booking={booking}
+              setBooking={setBooking}
+            />
+          </>
         )
 
       case 'Kelola Jadwal':
@@ -398,11 +536,12 @@ function DashboardAdmin() {
 
             {/* GRAFIK */}
             <div className="my-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <GrafikPendapatan 
-                 totalPendapatan={dataDashboard?.total_pendapatan ?? 0}
-                 pendapatanBulanIni={dataDashboard?.pendapatan_bulan_ini ?? 0}
+              <GrafikPendapatan
+                totalPendapatan={dataDashboard?.total_pendapatan ?? 0}
+                pendapatanBulanIni={dataDashboard?.pendapatan_bulan_ini ?? 0}
               />
-              <GrafikPelanggan 
+
+              <GrafikPelanggan
                 distribusiArea={dataDashboard?.distribusi_area ?? []}
               />
             </div>
@@ -416,7 +555,7 @@ function DashboardAdmin() {
             />
 
             {/* AKTIVITAS */}
-            <InfoAktivitas 
+            <InfoAktivitas
               bookingMenunggu={dataDashboard?.booking_menunggu ?? 0}
             />
           </>
