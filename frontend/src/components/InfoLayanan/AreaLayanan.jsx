@@ -1,10 +1,12 @@
+
 import { FiMapPin, FiInfo } from 'react-icons/fi'
 
-function AreaLayanan() {
+function AreaLayanan({ wilayahJangkauan }) {
+  const area = wilayahJangkauan || 'Kediri dan sekitarnya'
+
   return (
     <section className="px-6 py-8 md:py-10">
       <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-2 md:items-center">
-
         <div>
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-fit-red/10 text-fit-red">
             <FiMapPin size={24} />
@@ -20,16 +22,13 @@ function AreaLayanan() {
 
           <p className="mt-4 text-sm leading-relaxed text-[#B8B8B8] md:text-base">
             Go Work Out Kediri menyediakan layanan latihan dengan
-            sistem home visit di wilayah Kediri. Pelatih akan datang
+            sistem home visit di wilayah {area}. Pelatih akan datang
             ke lokasi latihan pelanggan sesuai alamat yang diberikan
             saat melakukan booking.
           </p>
 
           <div className="gwo-card mt-6 flex items-start gap-3 rounded-xl border border-[#333333] bg-[#1F1F1F] p-4">
-            <FiInfo
-              className="mt-0.5 shrink-0 text-fit-red"
-              size={20}
-            />
+            <FiInfo className="mt-0.5 shrink-0 text-fit-red" size={20} />
 
             <p className="text-xs leading-relaxed text-[#B8B8B8] md:text-sm">
               Jangkauan dan ketersediaan pelatih dapat dikonfirmasi
@@ -45,7 +44,7 @@ function AreaLayanan() {
             </div>
 
             <h3 className="text-xl font-bold">
-              Kediri
+              {area}
             </h3>
 
             <p className="mt-2 text-sm text-[#B8B8B8]">
@@ -53,7 +52,6 @@ function AreaLayanan() {
             </p>
           </div>
         </div>
-
       </div>
     </section>
   )

@@ -1,4 +1,7 @@
 
+import { useEffect, useState } from 'react'
+import api from '../../services/api'
+
 import NavigasiBar from '../../components/NavigasiBar'
 import Footer from '../../components/Footer'
 
@@ -15,17 +18,45 @@ import Carabooking from '../../components/Beranda/Carabooking'
 import CTA from '../../components/CTA'
 
 function InformasiLayanan() {
+  const [informasi, setInformasi] = useState({
+    wilayahJangkauan: '',
+    jamOperasional: [],
+    metodePembayaran: [],
+  })
+
+  useEffect(() => {
+    const ambilInformasi = async () => {
+      try {
+        const response = await api.get('/informasi-layanan')
+        const data = response.data.data || {}
+
+        setInformasi({
+          wilayahJangkauan: data.wilayah_jangkauan || '',
+          jamOperasional: data.jam_operasional || [],
+          metodePembayaran: data.metode_pembayaran || [],
+        })
+      } catch (error) {
+        console.error('Gagal mengambil informasi layanan:', error)
+      }
+    }
+
+    ambilInformasi()
+  }, [])
+
   return (
     <>
       <NavigasiBar />
 
       <main className="min-h-screen bg-[#0D0D0D] text-white">
-
         <HeaderInformasi />
 
-        <AreaLayanan />
+        <AreaLayanan
+          wilayahJangkauan={informasi.wilayahJangkauan}
+        />
 
-        <JamLayanan />
+        <JamLayanan
+          jamOperasional={informasi.jamOperasional}
+        />
 
         <LokasiKantor />
 
@@ -35,12 +66,13 @@ function InformasiLayanan() {
 
         <Carabooking />
 
-        <MetodePembayaran />
+        <MetodePembayaran
+          metodePembayaran={informasi.metodePembayaran}
+        />
 
         <KetentuanLayanan />
 
         <CTA />
-
       </main>
 
       <Footer />
