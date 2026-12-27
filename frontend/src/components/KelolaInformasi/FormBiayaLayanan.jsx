@@ -1,10 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react'
-import {
-  FiDollarSign,
-  FiSave,
-  FiCheckCircle,
-} from 'react-icons/fi'
+import { FiDollarSign, FiInfo } from 'react-icons/fi'
 
 function formatRupiah(nilai) {
   const angka = Number(nilai || 0)
@@ -17,59 +12,37 @@ function formatRupiah(nilai) {
 }
 
 function FormBiayaLayanan({ data, onChange }) {
-  const [berhasil, setBerhasil] = useState(false)
-  const timerRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  const handleSimpan = (e) => {
-    e.preventDefault()
-
-    setBerhasil(true)
-
-    if (timerRef.current) clearTimeout(timerRef.current)
-
-    timerRef.current = setTimeout(() => {
-      setBerhasil(false)
-    }, 1500)
-  }
-
-  const handleNominalChange = (field, value) => {
-    const angka = value.replace(/\D/g, '')
-    onChange(field, angka)
-  }
-
   const daftarBiaya = [
     {
       id: 'hargaPersonal',
       label: 'Harga Personal Home',
       deskripsi: 'Biaya latihan untuk satu peserta.',
       value: data.hargaPersonal,
+      satuan: '/ peserta',
     },
     {
       id: 'hargaGroup',
       label: 'Harga Group Home',
       deskripsi: 'Biaya latihan per peserta dalam program grup.',
       value: data.hargaGroup,
+      satuan: '/ peserta',
     },
     {
       id: 'biayaTransportasi',
       label: 'Biaya Transportasi',
       deskripsi: 'Biaya transportasi per kilometer.',
       value: data.biayaTransportasi,
+      satuan: '/ km',
     },
   ]
 
+  const handleNominalChange = (field, value) => {
+    const angka = value.replace(/\D/g, '')
+    onChange(field, angka)
+  }
+
   return (
-    <form
-      onSubmit={handleSimpan}
-      className="gwo-card space-y-5 rounded-2xl border border-[#292929] bg-[#171717] p-5 sm:p-6"
-    >
-      {/* HEADER */}
+    <div className="gwo-card space-y-5 rounded-2xl border border-[#292929] bg-[#171717] p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F01E2C]/10 text-[#F01E2C]">
           <FiDollarSign size={21} />
@@ -86,13 +59,9 @@ function FormBiayaLayanan({ data, onChange }) {
         </div>
       </div>
 
-      {/* INPUT BIAYA */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {daftarBiaya.map((biaya) => (
-          <div
-            key={biaya.id}
-            className="space-y-2"
-          >
+          <div key={biaya.id} className="space-y-2">
             <label
               htmlFor={biaya.id}
               className="text-sm font-medium text-[#F5F5F5]"
@@ -109,7 +78,7 @@ function FormBiayaLayanan({ data, onChange }) {
                 id={biaya.id}
                 type="text"
                 inputMode="numeric"
-                value={biaya.value}
+                value={biaya.value || ''}
                 onChange={(e) =>
                   handleNominalChange(biaya.id, e.target.value)
                 }
@@ -123,14 +92,12 @@ function FormBiayaLayanan({ data, onChange }) {
             </p>
 
             <p className="text-xs font-medium text-[#F01E2C]">
-              {formatRupiah(biaya.value)}
-              {biaya.id === 'biayaTransportasi' ? ' / km' : ' / peserta'}
+              {formatRupiah(biaya.value)} {biaya.satuan}
             </p>
           </div>
         ))}
       </div>
 
-      {/* RINGKASAN BIAYA */}
       <div className="rounded-xl border border-[#303030] bg-[#101010] p-4">
         <p className="mb-3 text-sm font-semibold text-white">
           Ringkasan Biaya
@@ -160,34 +127,14 @@ function FormBiayaLayanan({ data, onChange }) {
         </div>
       </div>
 
-      {/* NOTIFIKASI */}
-      <div
-        className={`grid transition-all duration-300 ease-out ${
-          berhasil
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-        }`}
-        aria-live="polite"
-      >
-        <div className="overflow-hidden">
-          <div className="flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-            <FiCheckCircle size={17} className="shrink-0" />
-            <span>Biaya layanan berhasil disimpan.</span>
-          </div>
-        </div>
+      <div className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-300">
+        <FiInfo size={16} className="mt-0.5 shrink-0" />
+        <span>
+          Perubahan biaya belum bisa disimpan ke database karena API
+          informasi layanan belum menyediakan field harga dan transportasi.
+        </span>
       </div>
-
-      {/* SIMPAN */}
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 active:scale-[0.97]"
-        >
-          <FiSave size={16} />
-          Simpan Perubahan
-        </button>
-      </div>
-    </form>
+    </div>
   )
 }
 

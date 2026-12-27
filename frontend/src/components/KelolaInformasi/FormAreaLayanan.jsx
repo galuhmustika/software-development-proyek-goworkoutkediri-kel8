@@ -1,35 +1,22 @@
 
-import { useEffect, useRef, useState } from 'react'
 import {
   FiMapPin,
   FiSave,
-  FiCheckCircle,
+  FiRefreshCw,
 } from 'react-icons/fi'
 
-function FormAreaLayanan({ data, onChange }) {
-  const [berhasil, setBerhasil] = useState(false)
-  const timerRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current)
-      }
-    }
-  }, [])
-
+function FormAreaLayanan({
+  data,
+  onChange,
+  onSave,
+  saving = false,
+}) {
   const handleSimpan = (e) => {
     e.preventDefault()
 
-    setBerhasil(true)
-
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
+    if (onSave) {
+      onSave()
     }
-
-    timerRef.current = setTimeout(() => {
-      setBerhasil(false)
-    }, 1500)
   }
 
   return (
@@ -67,7 +54,9 @@ function FormAreaLayanan({ data, onChange }) {
           id="areaLayanan"
           rows={4}
           value={data.areaLayanan}
-          onChange={(e) => onChange('areaLayanan', e.target.value)}
+          onChange={(e) =>
+            onChange('areaLayanan', e.target.value)
+          }
           placeholder="Masukkan informasi area layanan..."
           className="w-full resize-y rounded-xl border border-[#303030] bg-[#101010] px-4 py-3 text-sm leading-relaxed text-white outline-none transition-all duration-300 placeholder:text-[#666666] focus:border-[#F01E2C] focus:ring-1 focus:ring-[#F01E2C]/30"
         />
@@ -77,32 +66,27 @@ function FormAreaLayanan({ data, onChange }) {
         </p>
       </div>
 
-      {/* NOTIFIKASI BERHASIL */}
-      <div
-        className={`grid transition-all duration-300 ease-out ${
-          berhasil
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-        }`}
-        aria-live="polite"
-      >
-        <div className="overflow-hidden">
-          <div className="flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-            <FiCheckCircle size={17} className="shrink-0" />
-
-            <span>Informasi area layanan berhasil disimpan.</span>
-          </div>
-        </div>
-      </div>
-
       {/* TOMBOL SIMPAN */}
       <div className="flex justify-end">
         <button
           type="submit"
-          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 active:scale-[0.97]"
+          disabled={saving}
+          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <FiSave size={16} />
-          Simpan Perubahan
+          {saving ? (
+            <>
+              <FiRefreshCw
+                size={16}
+                className="animate-spin"
+              />
+              Menyimpan...
+            </>
+          ) : (
+            <>
+              <FiSave size={16} />
+              Simpan Perubahan
+            </>
+          )}
         </button>
       </div>
     </form>

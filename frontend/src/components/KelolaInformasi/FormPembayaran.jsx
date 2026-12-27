@@ -1,39 +1,20 @@
 
-import { useEffect, useRef, useState } from 'react'
 import {
   FiCreditCard,
   FiSave,
-  FiCheckCircle,
+  FiRefreshCw,
+  FiInfo,
 } from 'react-icons/fi'
 
-function FormPembayaran({ data, onChange }) {
-  const [berhasil, setBerhasil] = useState(false)
-  const timerRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  const handleSimpan = (e) => {
-    e.preventDefault()
-
-    setBerhasil(true)
-
-    if (timerRef.current) clearTimeout(timerRef.current)
-
-    timerRef.current = setTimeout(() => {
-      setBerhasil(false)
-    }, 1500)
-  }
-
+function FormPembayaran({ data, onChange, onSave, menyimpan }) {
   return (
     <form
-      onSubmit={handleSimpan}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave()
+      }}
       className="gwo-card space-y-5 rounded-2xl border border-[#292929] bg-[#171717] p-5 sm:p-6"
     >
-      {/* HEADER */}
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F01E2C]/10 text-[#F01E2C]">
           <FiCreditCard size={21} />
@@ -50,7 +31,6 @@ function FormPembayaran({ data, onChange }) {
         </div>
       </div>
 
-      {/* NAMA BANK */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label
@@ -63,7 +43,7 @@ function FormPembayaran({ data, onChange }) {
           <input
             id="namaBank"
             type="text"
-            value={data.namaBank}
+            value={data.namaBank || ''}
             onChange={(e) => onChange('namaBank', e.target.value)}
             placeholder="Contoh: BRI"
             className="w-full rounded-xl border border-[#303030] bg-[#101010] px-4 py-3 text-sm text-white outline-none transition-all duration-300 placeholder:text-[#666666] focus:border-[#F01E2C] focus:ring-1 focus:ring-[#F01E2C]/30"
@@ -82,7 +62,7 @@ function FormPembayaran({ data, onChange }) {
             id="nomorRekening"
             type="text"
             inputMode="numeric"
-            value={data.nomorRekening}
+            value={data.nomorRekening || ''}
             onChange={(e) => onChange('nomorRekening', e.target.value)}
             placeholder="Masukkan nomor rekening"
             className="w-full rounded-xl border border-[#303030] bg-[#101010] px-4 py-3 text-sm text-white outline-none transition-all duration-300 placeholder:text-[#666666] focus:border-[#F01E2C] focus:ring-1 focus:ring-[#F01E2C]/30"
@@ -90,7 +70,6 @@ function FormPembayaran({ data, onChange }) {
         </div>
       </div>
 
-      {/* PEMILIK REKENING */}
       <div className="space-y-2">
         <label
           htmlFor="namaPemilikRekening"
@@ -102,7 +81,7 @@ function FormPembayaran({ data, onChange }) {
         <input
           id="namaPemilikRekening"
           type="text"
-          value={data.namaPemilikRekening}
+          value={data.namaPemilikRekening || ''}
           onChange={(e) =>
             onChange('namaPemilikRekening', e.target.value)
           }
@@ -111,7 +90,6 @@ function FormPembayaran({ data, onChange }) {
         />
       </div>
 
-      {/* METODE PEMBAYARAN */}
       <div className="space-y-2">
         <label
           htmlFor="metodePembayaran"
@@ -123,7 +101,7 @@ function FormPembayaran({ data, onChange }) {
         <textarea
           id="metodePembayaran"
           rows={4}
-          value={data.metodePembayaran}
+          value={data.metodePembayaran || ''}
           onChange={(e) =>
             onChange('metodePembayaran', e.target.value)
           }
@@ -132,31 +110,31 @@ function FormPembayaran({ data, onChange }) {
         />
       </div>
 
-      {/* NOTIFIKASI */}
-      <div
-        className={`grid transition-all duration-300 ease-out ${
-          berhasil
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-        }`}
-        aria-live="polite"
-      >
-        <div className="overflow-hidden">
-          <div className="flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-            <FiCheckCircle size={17} className="shrink-0" />
-            <span>Informasi pembayaran berhasil disimpan.</span>
-          </div>
-        </div>
+      <div className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-300">
+        <FiInfo size={16} className="mt-0.5 shrink-0" />
+        <span>
+          Keterangan metode pembayaran dapat disimpan. Data nomor
+          rekening dan nama pemilik rekening belum didukung field API.
+        </span>
       </div>
 
-      {/* SIMPAN */}
       <div className="flex justify-end">
         <button
           type="submit"
-          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 active:scale-[0.97]"
+          disabled={menyimpan}
+          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <FiSave size={16} />
-          Simpan Perubahan
+          {menyimpan ? (
+            <>
+              <FiRefreshCw className="animate-spin" size={16} />
+              Menyimpan...
+            </>
+          ) : (
+            <>
+              <FiSave size={16} />
+              Simpan Perubahan
+            </>
+          )}
         </button>
       </div>
     </form>

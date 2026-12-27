@@ -28,7 +28,8 @@ function InformasiLayanan() {
     const ambilInformasi = async () => {
       try {
         const response = await api.get('/informasi-layanan')
-        const data = response.data.data || {}
+
+        const data = response.data?.data || response.data || {}
 
         setInformasi({
           wilayahJangkauan: data.wilayah_jangkauan || '',
@@ -36,7 +37,10 @@ function InformasiLayanan() {
           metodePembayaran: data.metode_pembayaran || [],
         })
       } catch (error) {
-        console.error('Gagal mengambil informasi layanan:', error)
+        console.error(
+          'Gagal mengambil informasi layanan:',
+          error
+        )
       }
     }
 
@@ -50,22 +54,27 @@ function InformasiLayanan() {
       <main className="min-h-screen bg-[#0D0D0D] text-white">
         <HeaderInformasi />
 
+        {/* AREA LAYANAN */}
         <AreaLayanan
           wilayahJangkauan={informasi.wilayahJangkauan}
         />
 
+        {/* JAM OPERASIONAL */}
         <JamLayanan
           jamOperasional={informasi.jamOperasional}
         />
 
+        {/* LOKASI KANTOR - TETAP MENGGUNAKAN DATA BAWAAN */}
         <LokasiKantor />
 
         <DetailProgram />
 
+        {/* BIAYA TRANSPORTASI */}
         <BiayaTransportasi />
 
         <Carabooking />
 
+        {/* METODE PEMBAYARAN */}
         <MetodePembayaran
           metodePembayaran={informasi.metodePembayaran}
         />

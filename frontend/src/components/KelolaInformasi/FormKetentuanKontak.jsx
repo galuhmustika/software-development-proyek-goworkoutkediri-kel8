@@ -1,40 +1,15 @@
 
-import { useEffect, useRef, useState } from 'react'
 import {
   FiFileText,
   FiMessageCircle,
   FiSave,
-  FiCheckCircle,
+  FiRefreshCw,
+  FiInfo,
 } from 'react-icons/fi'
 
-function FormKetentuanKontak({ data, onChange }) {
-  const [berhasil, setBerhasil] = useState(false)
-  const timerRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  const handleSimpan = (e) => {
-    e.preventDefault()
-
-    setBerhasil(true)
-
-    if (timerRef.current) clearTimeout(timerRef.current)
-
-    timerRef.current = setTimeout(() => {
-      setBerhasil(false)
-    }, 1500)
-  }
-
+function FormKetentuanKontak({ data, onChange, onSave, menyimpan }) {
   return (
-    <form
-      onSubmit={handleSimpan}
-      className="gwo-card space-y-5 rounded-2xl border border-[#292929] bg-[#171717] p-5 sm:p-6"
-    >
-      {/* HEADER */}
+    <div className="gwo-card space-y-5 rounded-2xl border border-[#292929] bg-[#171717] p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F01E2C]/10 text-[#F01E2C]">
           <FiFileText size={21} />
@@ -51,7 +26,6 @@ function FormKetentuanKontak({ data, onChange }) {
         </div>
       </div>
 
-      {/* WHATSAPP ADMIN */}
       <div className="space-y-2">
         <label
           htmlFor="whatsappAdmin"
@@ -65,11 +39,11 @@ function FormKetentuanKontak({ data, onChange }) {
           id="whatsappAdmin"
           type="tel"
           inputMode="numeric"
-          value={data.whatsappAdmin}
+          value={data.whatsappAdmin || ''}
           onChange={(e) =>
             onChange(
               'whatsappAdmin',
-              e.target.value.replace(/\D/g, ''),
+              e.target.value.replace(/\D/g, '')
             )
           }
           placeholder="Contoh: 6281234567890"
@@ -79,9 +53,27 @@ function FormKetentuanKontak({ data, onChange }) {
         <p className="text-xs text-[#777777]">
           Gunakan format nomor internasional tanpa tanda + atau spasi.
         </p>
+
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={menyimpan}
+          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {menyimpan ? (
+            <>
+              <FiRefreshCw className="animate-spin" size={16} />
+              Menyimpan...
+            </>
+          ) : (
+            <>
+              <FiSave size={16} />
+              Simpan Kontak
+            </>
+          )}
+        </button>
       </div>
 
-      {/* LANGKAH BOOKING */}
       <div className="space-y-2">
         <label
           htmlFor="langkahBooking"
@@ -93,7 +85,7 @@ function FormKetentuanKontak({ data, onChange }) {
         <textarea
           id="langkahBooking"
           rows={6}
-          value={data.langkahBooking}
+          value={data.langkahBooking || ''}
           onChange={(e) =>
             onChange('langkahBooking', e.target.value)
           }
@@ -102,7 +94,6 @@ function FormKetentuanKontak({ data, onChange }) {
         />
       </div>
 
-      {/* KETENTUAN */}
       <div className="space-y-2">
         <label
           htmlFor="ketentuan"
@@ -114,41 +105,21 @@ function FormKetentuanKontak({ data, onChange }) {
         <textarea
           id="ketentuan"
           rows={6}
-          value={data.ketentuan}
+          value={data.ketentuan || ''}
           onChange={(e) => onChange('ketentuan', e.target.value)}
           placeholder="Masukkan ketentuan layanan..."
           className="w-full resize-y rounded-xl border border-[#303030] bg-[#101010] px-4 py-3 text-sm leading-relaxed text-white outline-none transition-all duration-300 placeholder:text-[#666666] focus:border-[#F01E2C] focus:ring-1 focus:ring-[#F01E2C]/30"
         />
       </div>
 
-      {/* NOTIFIKASI */}
-      <div
-        className={`grid transition-all duration-300 ease-out ${
-          berhasil
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-        }`}
-        aria-live="polite"
-      >
-        <div className="overflow-hidden">
-          <div className="flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-            <FiCheckCircle size={17} className="shrink-0" />
-            <span>Ketentuan dan kontak berhasil disimpan.</span>
-          </div>
-        </div>
+      <div className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-300">
+        <FiInfo size={16} className="mt-0.5 shrink-0" />
+        <span>
+          Nomor WhatsApp dapat disimpan ke backend. Langkah booking dan
+          ketentuan belum memiliki field penyimpanan pada API.
+        </span>
       </div>
-
-      {/* SIMPAN */}
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 active:scale-[0.97]"
-        >
-          <FiSave size={16} />
-          Simpan Perubahan
-        </button>
-      </div>
-    </form>
+    </div>
   )
 }
 

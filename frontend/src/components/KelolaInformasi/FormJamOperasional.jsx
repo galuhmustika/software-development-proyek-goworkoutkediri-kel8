@@ -1,33 +1,7 @@
 
-import { useEffect, useRef, useState } from 'react'
-import {
-  FiClock,
-  FiSave,
-  FiCheckCircle,
-} from 'react-icons/fi'
+import { FiClock, FiSave, FiRefreshCw } from 'react-icons/fi'
 
-function FormJamOperasional({ data, onChange }) {
-  const [berhasil, setBerhasil] = useState(false)
-  const timerRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  const handleSimpan = (e) => {
-    e.preventDefault()
-
-    setBerhasil(true)
-
-    if (timerRef.current) clearTimeout(timerRef.current)
-
-    timerRef.current = setTimeout(() => {
-      setBerhasil(false)
-    }, 1500)
-  }
-
+function FormJamOperasional({ data, onChange, onSave, menyimpan }) {
   const daftarJam = (data.jamLayanan || '')
     .split('\n')
     .map((jam) => jam.trim())
@@ -35,10 +9,12 @@ function FormJamOperasional({ data, onChange }) {
 
   return (
     <form
-      onSubmit={handleSimpan}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave()
+      }}
       className="gwo-card space-y-5 rounded-2xl border border-[#292929] bg-[#171717] p-5 sm:p-6"
     >
-      {/* HEADER */}
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F01E2C]/10 text-[#F01E2C]">
           <FiClock size={21} />
@@ -55,7 +31,6 @@ function FormJamOperasional({ data, onChange }) {
         </div>
       </div>
 
-      {/* INPUT JAM */}
       <div className="space-y-2">
         <label
           htmlFor="jamLayanan"
@@ -67,7 +42,7 @@ function FormJamOperasional({ data, onChange }) {
         <textarea
           id="jamLayanan"
           rows={6}
-          value={data.jamLayanan}
+          value={data.jamLayanan || ''}
           onChange={(e) => onChange('jamLayanan', e.target.value)}
           placeholder={'Contoh:\n07.00\n08.00\n09.00'}
           className="w-full resize-y rounded-xl border border-[#303030] bg-[#101010] px-4 py-3 text-sm leading-relaxed text-white outline-none transition-all duration-300 placeholder:text-[#666666] focus:border-[#F01E2C] focus:ring-1 focus:ring-[#F01E2C]/30"
@@ -78,7 +53,6 @@ function FormJamOperasional({ data, onChange }) {
         </p>
       </div>
 
-      {/* PREVIEW JAM */}
       <div className="space-y-3">
         <p className="text-sm font-medium text-white">
           Pratinjau Jam Layanan
@@ -102,31 +76,23 @@ function FormJamOperasional({ data, onChange }) {
         )}
       </div>
 
-      {/* NOTIFIKASI */}
-      <div
-        className={`grid transition-all duration-300 ease-out ${
-          berhasil
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-        }`}
-        aria-live="polite"
-      >
-        <div className="overflow-hidden">
-          <div className="flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-            <FiCheckCircle size={17} className="shrink-0" />
-            <span>Jam operasional berhasil disimpan.</span>
-          </div>
-        </div>
-      </div>
-
-      {/* SIMPAN */}
       <div className="flex justify-end">
         <button
           type="submit"
-          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 active:scale-[0.97]"
+          disabled={menyimpan}
+          className="gwo-button inline-flex items-center justify-center gap-2 rounded-xl bg-[#F01E2C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <FiSave size={16} />
-          Simpan Perubahan
+          {menyimpan ? (
+            <>
+              <FiRefreshCw className="animate-spin" size={16} />
+              Menyimpan...
+            </>
+          ) : (
+            <>
+              <FiSave size={16} />
+              Simpan Perubahan
+            </>
+          )}
         </button>
       </div>
     </form>
