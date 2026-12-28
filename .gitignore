@@ -1,24 +1,35 @@
-*.log
-.DS_Store
-.env
-.env.backup
-.env.production
-.phpactor.json
-.phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
-/auth.json
+# Node & dependencies
+node_modules/
 /node_modules
+**/node_modules/
+/vendor
+
+# Laravel / build artifacts
 /public/build
 /public/hot
 /public/storage
 /storage/*.key
 /storage/pail
-/vendor
+.phpunit.result.cache
+/.phpunit.cache
+.phpactor.json
 Homestead.json
 Homestead.yaml
+/auth.json
+
+# Environment files
+.env
+.env.*
+.env.backup
+.env.production
+!.env.example
+
+# IDE & OS files
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+*.log
+.DS_Store
 Thumbs.db
