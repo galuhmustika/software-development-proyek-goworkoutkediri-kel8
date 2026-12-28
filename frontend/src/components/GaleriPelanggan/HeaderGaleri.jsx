@@ -1,0 +1,44 @@
+function HeaderGaleri() {
+  return (
+    <section className="relative overflow-hidden bg-[#0D0D0D] px-6 pb-6 pt-20 md:pb-8 md:pt-24">
+      {/* AKSEN */}
+      <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-fit-red/10 blur-[100px]" />
+
+      <div className="relative mx-auto max-w-6xl">
+        {/* LABEL */}
+        <div className="mb-6 flex items-center gap-3">
+          <span className="h-[2px] w-10 bg-fit-red" />
+
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fit-red">
+            GO WORKOUT KEDIRI
+          </p>
+        </div>
+
+        {/* JUDUL */}
+        <div className="max-w-4xl">
+          <h1 className="text-5xl font-black uppercase leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+            OUR
+            <span className="block text-fit-red">
+              GALLERY
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-gray-soft md:text-base">
+            Dokumentasi kegiatan dan perjalanan latihan
+            bersama Go Work Out Kediri. Lihat berbagai momen
+            latihan dan aktivitas bersama tim kami.
+          </p>
+        </div>
+
+        {/* AKSEN BAWAH */}
+        <div className="mt-10 flex items-center gap-4">
+          <div className="h-1 w-16 rounded-full bg-fit-red" />
+          <div className="h-1 w-8 rounded-full bg-white/20" />
+          <div className="h-1 w-3 rounded-full bg-white/10" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default HeaderGaleri
