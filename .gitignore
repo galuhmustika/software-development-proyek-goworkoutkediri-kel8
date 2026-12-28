@@ -1,15 +1,35 @@
-# Node dependencies
+# Node & dependencies
 node_modules/
+/node_modules
 **/node_modules/
+/vendor
 
-# Backend lokal (tidak dilacak di branch FE)
-backend/
+# Laravel / build artifacts
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+.phpunit.result.cache
+/.phpunit.cache
+.phpactor.json
+Homestead.json
+Homestead.yaml
+/auth.json
 
-# Root environment
+# Environment files
 .env
 .env.*
+.env.backup
+.env.production
 !.env.example
 
-# OS files
+# IDE & OS files
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+*.log
 .DS_Store
 Thumbs.db
