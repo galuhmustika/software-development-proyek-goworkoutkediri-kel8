@@ -10,10 +10,6 @@ import PilihJadwal from '../../components/Booking/PilihJadwal'
 import DataPelanggan from '../../components/Booking/DataPelanggan'
 import KonfirmasiBooking from '../../components/Booking/KonfirmasiBooking'
 
-// MODE SIMULASI JADWAL
-// Harus sama dengan MODE_SIMULASI di PilihJadwal.jsx
-const MODE_SIMULASI_JADWAL = true
-
 function BookingPelanggan() {
   const [tahapAktif, setTahapAktif] = useState(0)
 
@@ -141,6 +137,16 @@ function BookingPelanggan() {
         setPesanError('Silakan pilih tanggal dan jam yang tersedia.')
         return false
       }
+
+      if (
+        !Number.isInteger(Number(dataBooking.id_jadwal)) ||
+        Number(dataBooking.id_jadwal) <= 0
+      ) {
+        setPesanError(
+          'ID jadwal tidak valid. Silakan pilih ulang jadwal dari server.'
+        )
+        return false
+      }
     }
 
     if (tahapAktif === 2) {
@@ -175,13 +181,17 @@ function BookingPelanggan() {
       return
     }
 
-    // VALIDASI JADWAL
+    // VALIDASI JADWAL ASLI DARI BACKEND
     if (
       !dataBooking.tanggal ||
       !dataBooking.jam ||
-      !dataBooking.id_jadwal
+      !dataBooking.id_jadwal ||
+      !Number.isInteger(Number(dataBooking.id_jadwal)) ||
+      Number(dataBooking.id_jadwal) <= 0
     ) {
-      setPesanError('Jadwal workout belum lengkap. Silakan pilih kembali.')
+      setPesanError(
+        'Jadwal workout belum valid. Silakan pilih kembali jadwal yang tersedia.'
+      )
       setTahapAktif(1)
       return
     }
@@ -192,28 +202,19 @@ function BookingPelanggan() {
       return
     }
 
-    // CEGAH PENGIRIMAN ID SIMULASI
-    if (
-      MODE_SIMULASI_JADWAL &&
-      String(dataBooking.id_jadwal).startsWith('simulasi-')
-    ) {
-      setPesanError(
-        'Mode simulasi aktif. Data booking belum dikirim ke backend karena jadwal asli belum tersedia.'
-      )
-      return
-    }
-
     setLoadingKonfirmasi(true)
     setPesanError('')
 
     try {
-      // PAYLOAD SESUAI DOKUMENTASI API BACKEND
+      // PAYLOAD BOOKING
+      // id_jadwal menggunakan ID asli dari API GET /jadwal.
       const payload = {
         program: dataBooking.program,
         pelatih: Number(dataBooking.pelatih),
 
         tanggal: dataBooking.tanggal,
         jam: dataBooking.jam,
+        id_jadwal: Number(dataBooking.id_jadwal),
 
         nama: dataBooking.nama.trim(),
         whatsapp: dataBooking.whatsapp.trim(),
@@ -254,7 +255,6 @@ function BookingPelanggan() {
           ? `Booking berhasil dikirim!\nKode Booking: ${kodeBooking}\nSilakan tunggu konfirmasi admin.`
           : 'Booking berhasil dikirim! Silakan tunggu konfirmasi admin.'
       )
-
     } catch (error) {
       console.error('Gagal mengirim booking:', error)
 
@@ -275,7 +275,6 @@ function BookingPelanggan() {
           'Tidak dapat mengirim booking. Periksa koneksi backend.'
         )
       }
-
     } finally {
       setLoadingKonfirmasi(false)
     }
@@ -322,7 +321,6 @@ function BookingPelanggan() {
 
   return (
     <main className="min-h-screen bg-black px-4 py-12 text-white sm:px-6 lg:px-8">
-
       <div className="mx-auto max-w-4xl">
 
         {/* HEADER HALAMAN */}
@@ -336,8 +334,8 @@ function BookingPelanggan() {
           </h1>
 
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-400">
-            Mulai perjalanan hidup sehatmu bersama pelatih
-            profesional. Lengkapi tahapan booking berikut.
+            Mulai perjalanan hidup sehatmu bersama pelatih profesional.
+            Lengkapi tahapan booking berikut.
           </p>
         </div>
 
@@ -351,7 +349,6 @@ function BookingPelanggan() {
 
           {/* ISI TAHAP */}
           <div className="px-5 py-8 sm:px-8 sm:py-10">
-
             {tampilkanTahap()}
 
             {/* PESAN ERROR */}
@@ -409,7 +406,6 @@ function BookingPelanggan() {
                     : 'Konfirmasi Booking'}
                 </button>
               )}
-
             </div>
           </div>
         </div>
@@ -418,7 +414,6 @@ function BookingPelanggan() {
         <p className="mt-6 text-center text-xs text-gray-500">
           Go Work Out Kediri — Your Fitness, Your Journey.
         </p>
-
       </div>
     </main>
   )
