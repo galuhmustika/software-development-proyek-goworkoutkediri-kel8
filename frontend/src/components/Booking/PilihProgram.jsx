@@ -33,6 +33,15 @@ const daftarProgram = [
   },
 ]
 
+// Foto pelatih dari folder frontend/public/images.
+const fotoPelatihLokal = {
+  'coach elle': '/images/owner.jpeg',
+  'coach ardian': '/images/ardian.jpeg',
+  'coach erika': '/images/erika.jpeg',
+  'coach galuh': '/images/galuh.jpeg',
+  'coach vena': '/images/vena.jpeg',
+}
+
 function ambilArrayPelatih(responseData) {
   if (Array.isArray(responseData)) return responseData
   if (Array.isArray(responseData?.data)) return responseData.data
@@ -92,6 +101,8 @@ function PilihProgram({ dataBooking, updateData }) {
             item.url_foto ||
             ''
 
+          const namaKunci = nama.trim().toLowerCase()
+
           return {
             id,
             nama,
@@ -100,7 +111,9 @@ function PilihProgram({ dataBooking, updateData }) {
               item.spesialisasi ||
               item.jabatan ||
               'Personal Trainer',
-            image: getFotoPelatih(foto),
+            image:
+              fotoPelatihLokal[namaKunci] ||
+              getFotoPelatih(foto),
           }
         })
         .filter((item) => Number.isInteger(item.id) && item.id > 0 && item.nama)
